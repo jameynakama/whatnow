@@ -159,3 +159,14 @@ func TestTheContextCarriesTheWeekAndTheDay(t *testing.T) {
 		t.Errorf("request: model %s, fallback %v", req.Model, req.Fallback)
 	}
 }
+
+func TestChatUsesTheDefaultToneWithoutAStyle(t *testing.T) {
+	f := newFixture(t, text("Sure."))
+	f.settings.Style = ""
+
+	f.send(t, "hi")
+
+	if got := system(f.model.chats[0].System); !strings.Contains(got, "Warm and direct.") {
+		t.Errorf("chat prompt lacks the default tone:\n%s", got)
+	}
+}

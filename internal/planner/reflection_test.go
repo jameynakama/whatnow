@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/jameynakama/whatnow/internal/llm"
+	"github.com/jameynakama/whatnow/internal/service"
 )
 
 func TestWrapUpWritesASummaryThenAReflection(t *testing.T) {
@@ -217,5 +218,26 @@ func TestADayWithNoSummaryGetsNoReflection(t *testing.T) {
 	time.Sleep(50 * time.Millisecond)
 	if len(f.model.sent) != 1 {
 		t.Errorf("%d model calls, want only the failed summary", len(f.model.sent))
+	}
+}
+
+func TestPromptsUseTheDefaultToneWithoutAStyle(t *testing.T) {
+	f := newFixture(t)
+	f.settings.Style = ""
+	a := f.task(t, service.TaskFields{Title: "a"})
+	f.model.replies = []any{pick(a.ID, "Now."), "They shipped it.", "You shipped it."}
+	f.start(t, 3, "")
+	ctx := context.Background()
+
+	if _, err := f.planner.WhatNow(ctx, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := f.planner.WrapUp(ctx, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	for i, name := range map[int]string{0: "what-now", 2: "reflection"} {
+		if !strings.Contains(system(f.model.sent[i]), "Warm and direct.") {
+			t.Errorf("the %s prompt lacks the default tone", name)
+		}
 	}
 }

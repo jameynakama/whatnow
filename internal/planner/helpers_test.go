@@ -65,6 +65,7 @@ type fixture struct {
 	model   *script
 	// configured false means no provider is set up.
 	configured bool
+	settings   settings.Settings
 	// slow, when set, answers instead of the script.
 	slow llm.Client
 }
@@ -78,17 +79,17 @@ func newFixture(t *testing.T, replies ...any) *fixture {
 	t.Cleanup(func() { db.Close() })
 	now := func() time.Time { return time.Date(2026, 10, 5, 14, 0, 0, 0, time.UTC) }
 	f := &fixture{svc: service.New(db, now), hub: stream.NewHub(), model: &script{t: t, replies: replies}, configured: true}
-	s := settings.Defaults()
-	s.Provider = settings.Anthropic
-	s.Style = "dry humor"
+	f.settings = settings.Defaults()
+	f.settings.Provider = settings.Anthropic
+	f.settings.Style = "dry humor"
 	client := func(context.Context) (llm.Client, settings.ProviderConfig, settings.Settings, error) {
 		if !f.configured {
 			return nil, settings.ProviderConfig{}, settings.Defaults(), settings.ErrNotConfigured
 		}
 		if f.slow != nil {
-			return f.slow, s.Config(), s, nil
+			return f.slow, f.settings.Config(), f.settings, nil
 		}
-		return f.model, s.Config(), s, nil
+		return f.model, f.settings.Config(), f.settings, nil
 	}
 	f.planner = planner.New(f.svc, f.hub, client, loc, now)
 	return f

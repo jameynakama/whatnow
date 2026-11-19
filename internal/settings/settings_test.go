@@ -280,3 +280,14 @@ func TestValidateTimeZone(t *testing.T) {
 		}
 	}
 }
+
+func TestToneDefaultsWhenStyleIsEmpty(t *testing.T) {
+	s := settings.Defaults()
+	if got := s.Tone(); got != "Warm and direct." {
+		t.Errorf("empty style: Tone() = %q, want the default", got)
+	}
+	s.Style = "terse"
+	if got := s.Tone(); got != "terse" {
+		t.Errorf("Tone() = %q, want the user's style", got)
+	}
+}

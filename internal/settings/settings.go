@@ -112,6 +112,15 @@ func (s Settings) Config() ProviderConfig {
 	return s.Anthropic
 }
 
+// Tone is the style the prompts use: the user's, or a warm default when they haven't written one.
+// Tone lives here rather than in the core prompts, which outrank the style.
+func (s Settings) Tone() string {
+	if s.Style == "" {
+		return "Warm and direct."
+	}
+	return s.Style
+}
+
 func (s Settings) Validate() error {
 	if s.Provider != "" && !s.Provider.Valid() {
 		return fmt.Errorf("%w: provider %q", ErrInvalid, s.Provider)

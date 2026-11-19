@@ -203,7 +203,7 @@ func (st state) live() string {
 func (st state) request(instructions, user string, schema map[string]any, name string) llm.Request {
 	return llm.Request{
 		Model:      st.cfg.MainModel,
-		System:     prompt.System(instructions, st.settings.Style, st.settings.AboutMe, st.context()),
+		System:     prompt.System(instructions, st.settings.Tone(), st.settings.AboutMe, st.context()),
 		User:       user,
 		Schema:     schema,
 		SchemaName: name,

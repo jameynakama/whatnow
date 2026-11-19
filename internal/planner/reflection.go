@@ -20,7 +20,7 @@ func (p *Planner) reflect(ctx context.Context, summary string) (string, error) {
 	defer cancel()
 	reply, err := model.Complete(ctx, llm.Request{
 		Model:     cfg.LightModel,
-		System:    prompt.System(reflectionInstructions, s.Style, s.AboutMe, ""),
+		System:    prompt.System(reflectionInstructions, s.Tone(), s.AboutMe, ""),
 		User:      summary,
 		MaxTokens: summaryTokens,
 	})

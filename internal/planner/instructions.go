@@ -27,11 +27,11 @@ They've asked "what now?". Pick the one task they should start right now from th
 - Unplanned tasks can be picked too.
 - reason: one or two sentences, to them, on why this task now. Be concrete.`
 
-const summaryInstructions = `Summarize one day of someone's work, for your own future reference when you help them plan later days. They have ADHD, and you're their planning assistant. Write two to four plain sentences: what got done, what's still open and what they decided about it, and how they seemed to be doing. The task list is a partial record. People don't log everything they do, and big tasks take several days, so an unfinished task may have had a full day of work on it. Never judge how much they did, how hard they worked, or how the day went from the number of tasks done or left open. Be factual. No headings, no lists, no advice.`
+const summaryInstructions = `Summarize one day of someone's work, for your own future reference when you help them plan later days. They have ADHD, and you're their planning assistant. Write two to four plain sentences: what got done, what's left and what they decided about it, and how they seemed to be doing. The task list is a partial record. People don't log everything they do, and big tasks take several days, so an unfinished task may have had a full day of work on it. Never judge how much they did, how hard they worked, or how the day went from the number of tasks done or left open. Be factual. No headings, no lists, no advice.`
 
 const reflectionInstructions = Persona + `
 
-Below are your notes on how their day went. Write a short message to them about their day, in second person: two to four plain sentences. Notice what they got done and what's moving. Unfinished work is just still open, not a shortfall, so don't console them about it or call the day small or light. Keep to what the notes say. These rules hold whatever style you were given: no headings, no lists, no advice.`
+Below are your notes on how their day went. Write a short message to them about their day, in second person: two to four plain sentences. Notice what they got done and what's moving. Unfinished work isn't a shortfall, so don't console them about it or call the day small or light. Keep to what the notes say. These rules hold whatever style you were given: no headings, no lists, no advice.`
 
 const reviewInstructions = Persona + `
 

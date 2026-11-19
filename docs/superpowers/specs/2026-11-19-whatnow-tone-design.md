@@ -39,14 +39,16 @@ rule that still forces a tone over the user's style.
 - Tone words leave the core prompts: what-now loses "kind"; review loses "gently," "kind," and
   "no guilt"; goodnight loses "kind, not clinical" and "without guilt." No-guilt is tone: a style
   that wants to rib the user about what rolled over may.
-- `summaryInstructions`: covers what got done, what's still open and what they decided about it,
+- `summaryInstructions`: covers what got done, what's left and what they decided about it,
   and how they seemed. States that the task list is partial and an unfinished task may have had
   a full day's work, and never to judge effort or how the day went from task counts. Factual; no
   style layer.
-- `reflectionInstructions`: notice what got done and what's moving; unfinished work is still
-  open, not a shortfall, so don't console them about it or call the day small or light.
+- `reflectionInstructions`: notice what got done and what's moving; unfinished work isn't a
+  shortfall, so don't console them about it or call the day small or light.
 
 ## Testing
 
-A test for `Tone()`: default when empty, the user's style when set. Prompt wording isn't
-testable with the fake model; check it by wrapping a real day locally.
+A test for `Tone()`: default when empty, the user's style when set. Planner and agent tests with
+an empty style assert the default reaches the what-now, goodnight, and chat prompts, so a caller
+that reads `Style` directly fails. Prompt wording isn't testable with the fake model; check it by
+wrapping a real day locally.

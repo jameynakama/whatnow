@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"github.com/jameynakama/whatnow/internal/integrations"
+	"github.com/jameynakama/whatnow/internal/testnet"
 )
 
 const (
@@ -100,7 +101,7 @@ func TestPushErrors(t *testing.T) {
 		body        string
 		want        string
 	}{
-		"jira unreachable": {"http://127.0.0.1:1", http.StatusNoContent, "", "", "Can't reach Jira — on the VPN?"},
+		"jira unreachable": {testnet.ClosedURL(), http.StatusNoContent, "", "", "Can't reach Jira — on the VPN?"},
 		"bad key":          {jira.URL, http.StatusUnauthorized, "application/json", `{"error":"unknown key"}`, "whatnow didn't accept the key — create a new one in Jira settings"},
 		"direct mode":      {jira.URL, http.StatusConflict, "application/json", `{"error":"conflict: Jira is set to reach it directly — switch it to From my computer"}`, "Jira is set to reach it directly — switch it to From my computer"},
 		"jira off":         {jira.URL, http.StatusConflict, "application/json", `{"error":"conflict: Jira is off in whatnow settings — turn it on"}`, "Jira is off in whatnow settings — turn it on"},
@@ -180,7 +181,7 @@ func TestSetupDefaultsWhatnowAddress(t *testing.T) {
 	dir := t.TempDir()
 	var out bytes.Buffer
 	// The push at the end fails, since nothing answers at whatnow.day here; the config is saved first.
-	in := "\n" + testKey + "\nhttp://127.0.0.1:1\n" + testToken + "\nproject = FLEX1\n"
+	in := "\n" + testKey + "\n" + testnet.ClosedURL() + "\n" + testToken + "\nproject = FLEX1\n"
 	runJira(context.Background(), []string{"setup"}, strings.NewReader(in), &out, dir, memVault{}, nil)
 
 	b, err := os.ReadFile(filepath.Join(dir, "jira-push.json"))

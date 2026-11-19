@@ -13,6 +13,7 @@ import (
 	"github.com/jameynakama/whatnow/internal/domain"
 	"github.com/jameynakama/whatnow/internal/httpapi"
 	"github.com/jameynakama/whatnow/internal/integrations"
+	"github.com/jameynakama/whatnow/internal/testnet"
 )
 
 // testFeed has today's standup, a daily blockout, and a one-off, at 09:00 local (UTC-5).
@@ -225,7 +226,7 @@ func TestHintOnlyWhenHosted(t *testing.T) {
 	for _, hosted := range []bool{false, true} {
 		api := newAPIHosted(t, hosted)
 		wantStatus(t, api.do(http.MethodPut, "/api/v1/integrations/jira", integrations.Update{Values: map[string]string{
-			"url": "http://127.0.0.1:1", "token": "pat-token", "jql": "project = FLEX1",
+			"url": testnet.ClosedURL(), "token": "pat-token", "jql": "project = FLEX1",
 		}}), http.StatusOK)
 		wantStatus(t, api.do(http.MethodPut, "/api/v1/integrations/jira/enabled", map[string]bool{"enabled": true}), http.StatusOK)
 

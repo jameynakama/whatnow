@@ -11,6 +11,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/jameynakama/whatnow/internal/integrations"
+	"github.com/jameynakama/whatnow/internal/testnet"
 )
 
 var chicago = mustZone("America/Chicago")
@@ -196,7 +197,7 @@ func TestPullReportsEachCalendarWithoutItsURL(t *testing.T) {
 		{ID: "1", Values: map[string]string{"label": "Work", "url": srv.URL + "/work.ics"}},
 		{ID: "2", Values: map[string]string{"label": "Personal", "url": srv.URL + "/secret-token.ics"}},
 		{ID: "3", Values: map[string]string{"label": "Junk", "url": srv.URL + "/junk.ics"}},
-		{ID: "4", Values: map[string]string{"label": "Gone", "url": "http://127.0.0.1:1/secret-token.ics"}},
+		{ID: "4", Values: map[string]string{"label": "Gone", "url": testnet.ClosedURL() + "/secret-token.ics"}},
 	}}}
 
 	from, to := day("2026-10-05")

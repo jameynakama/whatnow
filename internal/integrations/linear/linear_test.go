@@ -15,6 +15,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/jameynakama/whatnow/internal/integrations"
+	"github.com/jameynakama/whatnow/internal/testnet"
 )
 
 const key = "lin_api_secret"
@@ -213,7 +214,7 @@ func TestPullExplainsWhatWentWrongWithoutTheKey(t *testing.T) {
 }
 
 func TestPullBlamesTheNetworkWhenLinearIsOutOfReach(t *testing.T) {
-	src := pull(t, "http://127.0.0.1:1", cfg(""))
+	src := pull(t, testnet.ClosedURL(), cfg(""))
 	if src.Err == nil || src.Err.Error() != "Can't reach Linear" || strings.Contains(src.Err.Error(), key) {
 		t.Errorf("source = %+v", src)
 	}

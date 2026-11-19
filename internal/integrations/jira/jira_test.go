@@ -12,6 +12,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"github.com/jameynakama/whatnow/internal/integrations"
+	"github.com/jameynakama/whatnow/internal/testnet"
 )
 
 const token = "secret-pat"
@@ -95,7 +96,7 @@ func TestPullExplainsWhatWentWrongWithoutTheToken(t *testing.T) {
 }
 
 func TestPullBlamesTheNetworkWhenJiraIsOutOfReach(t *testing.T) {
-	src := pull(t, cfg("http://127.0.0.1:1"))
+	src := pull(t, cfg(testnet.ClosedURL()))
 	if src.Err == nil || src.Err.Error() != "Can't reach Jira — on the VPN?" || strings.Contains(src.Err.Error(), token) || src.Hint != "computer" {
 		t.Errorf("source = %+v", src)
 	}

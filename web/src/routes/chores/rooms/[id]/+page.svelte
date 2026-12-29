@@ -88,7 +88,7 @@
 		width: auto;
 	}
 	h2 {
-		flex: 1;
+		flex: 1 1 160px;
 		margin: 0;
 		overflow-wrap: anywhere;
 	}

@@ -88,7 +88,7 @@
 			</label>
 			{#if form.repeats}
 				<label>
-					<span class="label">Every how many days</span>
+					<span class="label">Days between</span>
 					<input class="field" type="number" min="1" max="3650" bind:value={form.every_days} />
 				</label>
 			{:else}

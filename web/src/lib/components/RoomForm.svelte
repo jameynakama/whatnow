@@ -66,7 +66,7 @@
 					<div class="pick">
 						<input type="checkbox" aria-label="Include {p.form.title}" bind:checked={p.on} />
 						<input class="field" aria-label="Chore {i + 1}" bind:value={p.form.title} disabled={!p.on} />
-						<span>every</span>
+						<span class="every">every</span>
 						<input class="field days" type="number" min="1" max="3650" aria-label="Days between: {p.form.title}" bind:value={p.form.every_days} disabled={!p.on} />
 						<span>days</span>
 					</div>
@@ -125,6 +125,14 @@
 	}
 	.pick .days {
 		flex: 0 0 76px;
+	}
+	@media (max-width: 480px) {
+		.every {
+			display: none;
+		}
+		.pick .days {
+			flex-basis: 60px;
+		}
 	}
 	input[type='checkbox'],
 	input[type='range'] {

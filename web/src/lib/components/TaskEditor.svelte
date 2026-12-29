@@ -100,16 +100,18 @@
 		<span class="label">Feeling</span>
 		<input class="field" bind:value={form.feeling} placeholder="How does this one feel?" />
 	</label>
-	<div class="row">
-		<label>
-			<span class="label">Due</span>
-			<input class="field" type="date" bind:value={form.due_on} />
-		</label>
-		<label>
-			<span class="label">Not before</span>
-			<input class="field" type="date" bind:value={form.not_before} />
-		</label>
-	</div>
+	{#if !task?.chore_id}
+		<div class="row">
+			<label>
+				<span class="label">Due</span>
+				<input class="field" type="date" bind:value={form.due_on} />
+			</label>
+			<label>
+				<span class="label">Not before</span>
+				<input class="field" type="date" bind:value={form.not_before} />
+			</label>
+		</div>
+	{/if}
 
 	<section>
 		<span class="label">Blocked by</span>

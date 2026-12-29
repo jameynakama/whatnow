@@ -2,11 +2,13 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { api, ApiError, paceLabels, type Review, type Tier } from '#lib/api.ts';
+	import ChorePicker from '#lib/components/ChorePicker.svelte';
 	import Dots from '#lib/components/Dots.svelte';
 	import MorningIntegrations from '#lib/components/MorningIntegrations.svelte';
 	import Working from '#lib/components/Working.svelte';
 	import Tagline from '#lib/components/Tagline.svelte';
 	import TriageList from '#lib/components/TriageList.svelte';
+	import { live } from '#lib/live.svelte.ts';
 	import { tiers } from '#lib/plan.ts';
 	import { ritualOver } from '#lib/rituals.ts';
 	import { addDays } from '#lib/time.ts';
@@ -100,6 +102,7 @@
 	<p class="muted center">Dump it all here, messy is fine. I'll sort it into tasks before planning.</p>
 	<textarea class="field" rows="8" bind:value={dump} aria-label="What's on your plate"></textarea>
 	<MorningIntegrations />
+	{#if live.view?.settings.chores}<ChorePicker quiet />{/if}
 	<div class="row">
 		{#if reconciling}<button class="btn" onclick={() => (step = 'reconcile')}>← Back</button>{/if}
 		<button class="link" onclick={() => ((dump = ''), (step = 'pace'))}>Skip</button>

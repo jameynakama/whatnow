@@ -161,6 +161,12 @@
 			</label>
 			<div><NotifyPermission /></div>
 
+			<h2 class="label">Beta</h2>
+			<label class="check">
+				<input type="checkbox" bind:checked={view.settings.chores} />
+				Chores: track how clean each room is, and bring what's due into your day
+			</label>
+
 			{#if !hosted}
 			<h2 class="label">Remote access</h2>
 			<label>

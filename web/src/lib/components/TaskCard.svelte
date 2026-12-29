@@ -46,6 +46,10 @@
 		menuOpen = false;
 		toasts.track(`Pushed to tomorrow: ${task.title}`, () => api.push(task.id, addDays(date, 1)));
 	}
+	function backToChores(chore: number) {
+		menuOpen = false;
+		toasts.track(`Back to chores: ${task.title}`, () => api.returnChores([chore]));
+	}
 	function drop() {
 		menuOpen = false;
 		toasts.track(`Dropped: ${task.title}`, () => api.setStatus(task.id, 'dropped'));
@@ -127,15 +131,20 @@
 			{/if}
 		{/if}
 	</div>
-	{#if task.status === 'dropped'}
+	{#if task.status === 'dropped' && !task.chore_id}
 		<button class="btn" onclick={restore}>Restore</button>
 	{:else if task.status === 'open'}
 		<details class="more" bind:open={menuOpen} {@attach dismiss}>
 			<summary aria-label="More actions">⋯</summary>
 			<div class="sticker menu">
 				<button onclick={edit}>Edit</button>
-				<button onclick={push}>Push to tomorrow</button>
-				<button onclick={drop}>Drop</button>
+				{#if task.chore_id}
+					{@const chore = task.chore_id}
+					<button onclick={() => backToChores(chore)}>Back to chores</button>
+				{:else}
+					<button onclick={push}>Push to tomorrow</button>
+					<button onclick={drop}>Drop</button>
+				{/if}
 				{#if movable}
 					<details class="sub">
 						<summary>Move ›</summary>

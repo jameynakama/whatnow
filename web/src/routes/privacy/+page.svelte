@@ -7,8 +7,8 @@
 
 	<h2>What's stored</h2>
 	<p>
-		Your tasks, your calendar events, how you feel about them, and your settings. Each person's data is
-		kept in a file of their own. Your account keeps the name and email address Google shares when you
+		Your tasks, your calendar events, how you feel about them, your rooms and chores if you track them,
+		and your settings. Each person's data is kept in a file of their own. Your account keeps the name and email address Google shares when you
 		sign in.
 	</p>
 
@@ -20,8 +20,8 @@
 
 	<h2>Your model provider</h2>
 	<p>
-		To plan your day and answer in chat, whatnow sends what's needed, such as your tasks and messages, to
-		the model provider you chose. That provider sees it and handles it under its own terms.
+		To plan your day and answer in chat, whatnow sends what's needed, such as your tasks, chores, and
+		messages, to the model provider you chose. That provider sees it and handles it under its own terms.
 	</p>
 
 	<h2>Backups</h2>

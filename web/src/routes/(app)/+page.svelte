@@ -10,6 +10,7 @@
 	import { today } from '#lib/today.svelte.ts';
 	import { welcomeDue } from '#lib/welcome.ts';
 	import Capture from '#lib/components/Capture.svelte';
+	import ChorePicker from '#lib/components/ChorePicker.svelte';
 	import DayStrip from '#lib/components/DayStrip.svelte';
 	import DaysDone from '#lib/components/DaysDone.svelte';
 	import DoneToday from '#lib/components/DoneToday.svelte';
@@ -24,6 +25,8 @@
 	let replanning = $state(false);
 	/** What now found nothing open and eligible. */
 	let nothing = $state(false);
+	/** The chores waiting to be brought in are showing. */
+	let picking = $state(false);
 
 	const t = $derived(today.today);
 	const planned = $derived(t ? tiers(t, today.tasks) : null);
@@ -81,7 +84,11 @@
 	<div class="add">
 		<Capture />
 		<button class="btn" onclick={() => editor.openNew()}>+ Task</button>
+		{#if live.view?.settings.chores}
+			<button class="btn" aria-expanded={picking} onclick={() => (picking = !picking)}>Chores</button>
+		{/if}
 	</div>
+	{#if picking}<div class="sticker picker"><ChorePicker /></div>{/if}
 
 	{#if pick}
 		<WhatNow
@@ -150,6 +157,9 @@
 		margin: 0;
 		padding: 12px 16px;
 		font-weight: var(--heavy);
+	}
+	.picker {
+		padding: 12px 16px;
 	}
 	.rough {
 		align-self: flex-start;

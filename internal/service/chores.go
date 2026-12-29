@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -76,8 +77,10 @@ func (f ChoreFields) applyTo(c *domain.Chore, today domain.Date) {
 	}
 }
 
-func (s *Service) today() domain.Date {
-	return domain.Date(s.now().In(s.loc).Format(time.DateOnly))
+func (s *Service) today() domain.Date { return s.dateOf(s.now()) }
+
+func (s *Service) dateOf(t time.Time) domain.Date {
+	return domain.Date(t.In(s.loc).Format(time.DateOnly))
 }
 
 // ChoreBoard returns every room and chore as they stand today.
@@ -90,7 +93,18 @@ func (s *Service) ChoreBoard(ctx context.Context) (chores.Board, error) {
 	if err != nil {
 		return chores.Board{}, err
 	}
-	return chores.NewBoard(s.today(), rooms, cs, nil), nil
+	open, err := openChoreTasks(ctx, s.db, 0)
+	if err != nil {
+		return chores.Board{}, err
+	}
+	today := s.today()
+	inToday := map[int64]bool{}
+	for _, t := range open {
+		if s.dateOf(t.CreatedAt) == today {
+			inToday[*t.ChoreID] = true
+		}
+	}
+	return chores.NewBoard(today, rooms, cs, inToday), nil
 }
 
 // ListChores returns the chores of every room, oldest first, finished one-offs included.
@@ -228,11 +242,15 @@ func (s *Service) SetChoreLevel(ctx context.Context, batch, id int64, level floa
 	})
 }
 
-// CompleteChore marks a chore done today. A one-off is then finished for good.
+// CompleteChore marks a chore done today, along with its open task. A one-off is then finished for
+// good.
 func (s *Service) CompleteChore(ctx context.Context, batch, id int64) (domain.Chore, error) {
 	return s.onChore(ctx, batch, id, func(tx *sql.Tx, c domain.Chore) (domain.Chore, error) {
 		if chores.Finished(c) {
 			return c, fmt.Errorf("%w: %q is already done", ErrConflict, c.Title)
+		}
+		if err := s.closeTasks(ctx, tx, batch, c.ID, actionStatus, setStatus(domain.StatusDone)); err != nil {
+			return c, err
 		}
 		return s.markDone(ctx, tx, batch, c)
 	})
@@ -318,6 +336,9 @@ func (s *Service) markDone(ctx context.Context, tx *sql.Tx, batch int64, c domai
 }
 
 func (s *Service) removeChore(ctx context.Context, tx *sql.Tx, batch int64, c domain.Chore) error {
+	if err := s.closeTasks(ctx, tx, batch, c.ID, actionDelete, s.markDeleted); err != nil {
+		return err
+	}
 	_, err := s.changeChore(ctx, tx, batch, c, actionDelete, func(c *domain.Chore) {
 		deleted := s.now().UTC()
 		c.DeletedAt = &deleted
@@ -469,4 +490,117 @@ func writeChore(ctx context.Context, tx *sql.Tx, c domain.Chore) error {
 		c.Title, c.Notes, string(c.Effort), c.MessFactor, c.EveryDays, toNull(c.DueOn), c.Level, toNull(c.LevelOn),
 		toNull(c.LastDoneOn), formatTime(c.UpdatedAt), formatNullTime(c.DeletedAt), c.ID)
 	return err
+}
+
+// errChoreDates refuses to put a chore's task off: the chore already has its own schedule.
+var errChoreDates = fmt.Errorf("%w: a chore can't be put off to a date; send it back to chores instead", ErrInvalid)
+
+// SendChores brings chores into today as tasks, and returns the new ones. A chore already in today is
+// left as it is, and a task left over from an earlier day is replaced. The tasks have no dates, so
+// they wait to be planned rather than setting off a replan. If any chore can't be sent, none is.
+func (s *Service) SendChores(ctx context.Context, batch int64, ids []int64) ([]domain.Task, error) {
+	sent := []domain.Task{}
+	err := s.inTx(ctx, func(tx *sql.Tx) error {
+		actor, err := batchActor(ctx, tx, batch)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			c, err := liveChore(ctx, tx, id)
+			if err != nil {
+				return err
+			}
+			if chores.Finished(c) {
+				return fmt.Errorf("%w: %q is already done", ErrConflict, c.Title)
+			}
+			open, err := openChoreTasks(ctx, tx, id)
+			if err != nil {
+				return err
+			}
+			if len(open) > 0 && s.dateOf(open[0].CreatedAt) == s.today() {
+				continue
+			}
+			if err := s.closeTasks(ctx, tx, batch, id, actionDelete, s.markDeleted); err != nil {
+				return err
+			}
+			room, err := liveRoom(ctx, tx, c.RoomID)
+			if err != nil {
+				return err
+			}
+			now := s.now().UTC()
+			t := domain.Task{Title: room.Name + ": " + c.Title, Notes: c.Notes, Size: &c.Effort, Refs: []domain.Ref{},
+				Status: domain.StatusOpen, CreatedBy: actor, CreatedAt: now, UpdatedAt: now, ChoreID: &id}
+			if err := insertTask(ctx, tx, &t); err != nil {
+				return err
+			}
+			if err := record(ctx, tx, batch, actionCreate, entityTask, t.ID, nil, t); err != nil {
+				return err
+			}
+			sent = append(sent, t)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return sent, nil
+}
+
+// ReturnChores takes chores out of today. The chores themselves don't change.
+func (s *Service) ReturnChores(ctx context.Context, batch int64, ids []int64) error {
+	return s.inBatch(ctx, batch, func(tx *sql.Tx) error {
+		for _, id := range ids {
+			if _, err := liveChore(ctx, tx, id); err != nil {
+				return err
+			}
+			if err := s.closeTasks(ctx, tx, batch, id, actionDelete, s.markDeleted); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// ChoreTasksBefore returns the open chore tasks brought in before a date: what's left over from
+// earlier days.
+func (s *Service) ChoreTasksBefore(ctx context.Context, date domain.Date) ([]domain.Task, error) {
+	open, err := openChoreTasks(ctx, s.db, 0)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(open, func(t domain.Task) bool { return s.dateOf(t.CreatedAt) >= date }), nil
+}
+
+func (s *Service) closeTasks(ctx context.Context, tx *sql.Tx, batch, choreID int64, action string, change func(*domain.Task) error) error {
+	open, err := openChoreTasks(ctx, tx, choreID)
+	if err != nil {
+		return err
+	}
+	for _, t := range open {
+		if _, err := s.changeTaskIn(ctx, tx, batch, t, action, change); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// openChoreTasks returns a chore's open tasks, or every chore's when choreID is 0. A chore has at
+// most one.
+func openChoreTasks(ctx context.Context, q querier, choreID int64) ([]domain.Task, error) {
+	rows, err := q.QueryContext(ctx, `SELECT `+taskColumns+` FROM tasks
+		WHERE chore_id IS NOT NULL AND (? = 0 OR chore_id = ?) AND status = ? AND deleted_at IS NULL ORDER BY id`,
+		choreID, choreID, domain.StatusOpen)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	tasks := []domain.Task{}
+	for rows.Next() {
+		t, err := scanTask(rows)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, t)
+	}
+	return tasks, rows.Err()
 }

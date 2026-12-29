@@ -102,14 +102,48 @@ func (s *Service) UpdateTask(ctx context.Context, batch, id int64, f TaskFields)
 	if err := f.normalize(); err != nil {
 		return domain.Task{}, err
 	}
-	return s.changeTask(ctx, batch, id, actionUpdate, f.applyTo)
+	return s.changeTask(ctx, batch, id, actionUpdate, func(t *domain.Task) error {
+		if t.ChoreID != nil && (f.DueOn != nil || f.NotBefore != nil) {
+			return errChoreDates
+		}
+		f.applyTo(t)
+		return nil
+	})
 }
 
+// SetTaskStatus moves a task between open, done, and dropped. Finishing a chore's task marks the
+// chore done too. A closed one can't be reopened, since the chore may have moved on: it's sent again
+// instead.
 func (s *Service) SetTaskStatus(ctx context.Context, batch, id int64, status domain.Status) (domain.Task, error) {
 	if !status.Valid() {
 		return domain.Task{}, fmt.Errorf("%w: status %q", ErrInvalid, status)
 	}
-	return s.changeTask(ctx, batch, id, actionStatus, func(t *domain.Task) { t.Status = status })
+	var t domain.Task
+	err := s.inBatch(ctx, batch, func(tx *sql.Tx) error {
+		before, err := liveTask(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if before.ChoreID != nil && status == domain.StatusOpen && before.Status != status {
+			return fmt.Errorf("%w: a chore can't be reopened here; bring it in again from chores instead", ErrInvalid)
+		}
+		if t, err = s.changeTaskIn(ctx, tx, batch, before, actionStatus, setStatus(status)); err != nil {
+			return err
+		}
+		if before.ChoreID == nil || status != domain.StatusDone || before.Status == status {
+			return nil
+		}
+		c, err := liveChore(ctx, tx, *before.ChoreID)
+		if errors.Is(err, ErrNotFound) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		_, err = s.markDone(ctx, tx, batch, c)
+		return err
+	})
+	return t, err
 }
 
 // PushTask puts a task off until a date by setting its not_before. Pushes are counted apart from
@@ -118,7 +152,13 @@ func (s *Service) PushTask(ctx context.Context, batch, id int64, until domain.Da
 	if !until.Valid() {
 		return domain.Task{}, fmt.Errorf("%w: until %q", ErrInvalid, until)
 	}
-	return s.changeTask(ctx, batch, id, actionPush, func(t *domain.Task) { t.NotBefore = &until })
+	return s.changeTask(ctx, batch, id, actionPush, func(t *domain.Task) error {
+		if t.ChoreID != nil {
+			return errChoreDates
+		}
+		t.NotBefore = &until
+		return nil
+	})
 }
 
 // PushCounts returns how many times each task has been pushed, leaving out undone pushes.
@@ -148,44 +188,57 @@ func (s *Service) AppendFeeling(ctx context.Context, batch, id int64, note strin
 	if note == "" {
 		return domain.Task{}, fmt.Errorf("%w: note is empty", ErrInvalid)
 	}
-	return s.changeTask(ctx, batch, id, actionUpdate, func(t *domain.Task) {
+	return s.changeTask(ctx, batch, id, actionUpdate, func(t *domain.Task) error {
 		if t.Feeling == "" {
 			t.Feeling = note
 		} else {
 			t.Feeling += "; " + note
 		}
+		return nil
 	})
 }
 
 // DeleteTask soft-deletes a task. Dropping (a status) means "not doing it"; deleting means
 // "this shouldn't exist", and deleted tasks are hidden everywhere.
 func (s *Service) DeleteTask(ctx context.Context, batch, id int64) error {
-	_, err := s.changeTask(ctx, batch, id, actionDelete, func(t *domain.Task) {
-		deleted := s.now().UTC()
-		t.DeletedAt = &deleted
-	})
+	_, err := s.changeTask(ctx, batch, id, actionDelete, s.markDeleted)
 	return err
 }
 
-func (s *Service) changeTask(ctx context.Context, batch, id int64, action string, change func(*domain.Task)) (domain.Task, error) {
+// changeTask changes a live task in a batch. A change that returns an error is refused.
+func (s *Service) changeTask(ctx context.Context, batch, id int64, action string, change func(*domain.Task) error) (domain.Task, error) {
 	var t domain.Task
-	err := s.inTx(ctx, func(tx *sql.Tx) error {
-		if _, err := batchActor(ctx, tx, batch); err != nil {
-			return err
-		}
+	err := s.inBatch(ctx, batch, func(tx *sql.Tx) error {
 		before, err := liveTask(ctx, tx, id)
 		if err != nil {
 			return err
 		}
-		t = before
-		change(&t)
-		t.UpdatedAt = s.now().UTC()
-		if err := writeTask(ctx, tx, t); err != nil {
-			return err
-		}
-		return record(ctx, tx, batch, action, entityTask, id, before, t)
+		t, err = s.changeTaskIn(ctx, tx, batch, before, action, change)
+		return err
 	})
 	return t, err
+}
+
+func (s *Service) changeTaskIn(ctx context.Context, tx *sql.Tx, batch int64, before domain.Task, action string, change func(*domain.Task) error) (domain.Task, error) {
+	t := before
+	if err := change(&t); err != nil {
+		return domain.Task{}, err
+	}
+	t.UpdatedAt = s.now().UTC()
+	if err := writeTask(ctx, tx, t); err != nil {
+		return domain.Task{}, err
+	}
+	return t, record(ctx, tx, batch, action, entityTask, t.ID, before, t)
+}
+
+func setStatus(status domain.Status) func(*domain.Task) error {
+	return func(t *domain.Task) error { t.Status = status; return nil }
+}
+
+func (s *Service) markDeleted(t *domain.Task) error {
+	deleted := s.now().UTC()
+	t.DeletedAt = &deleted
+	return nil
 }
 
 func (s *Service) GetTask(ctx context.Context, id int64) (domain.Task, error) {
@@ -237,7 +290,7 @@ func (s *Service) DoneBetween(ctx context.Context, from, to time.Time) ([]domain
 }
 
 const taskColumns = `id, title, notes, raw_text, size, energy, feeling, due_on, not_before, status, refs,
-	created_by, created_at, updated_at, deleted_at`
+	created_by, created_at, updated_at, deleted_at, chore_id`
 
 func liveTask(ctx context.Context, q querier, id int64) (domain.Task, error) {
 	t, err := scanTask(q.QueryRowContext(ctx, `SELECT `+taskColumns+` FROM tasks WHERE id = ? AND deleted_at IS NULL`, id))
@@ -252,7 +305,7 @@ func scanTask(row scanner) (domain.Task, error) {
 	var size, energy, dueOn, notBefore, deletedAt sql.NullString
 	var refs, createdAt, updatedAt string
 	err := row.Scan(&t.ID, &t.Title, &t.Notes, &t.RawText, &size, &energy, &t.Feeling, &dueOn, &notBefore,
-		&t.Status, &refs, &t.CreatedBy, &createdAt, &updatedAt, &deletedAt)
+		&t.Status, &refs, &t.CreatedBy, &createdAt, &updatedAt, &deletedAt, &t.ChoreID)
 	if err != nil {
 		return t, err
 	}
@@ -280,10 +333,10 @@ func insertTask(ctx context.Context, tx *sql.Tx, t *domain.Task) error {
 	}
 	res, err := tx.ExecContext(ctx,
 		`INSERT INTO tasks (title, notes, raw_text, size, energy, feeling, due_on, not_before, status, refs,
-		 created_by, created_at, updated_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 created_by, created_at, updated_at, deleted_at, chore_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		t.Title, t.Notes, t.RawText, toNull(t.Size), toNull(t.Energy), t.Feeling, toNull(t.DueOn), toNull(t.NotBefore),
 		string(t.Status), string(refs), string(t.CreatedBy), formatTime(t.CreatedAt), formatTime(t.UpdatedAt),
-		formatNullTime(t.DeletedAt))
+		formatNullTime(t.DeletedAt), t.ChoreID)
 	if err != nil {
 		return err
 	}

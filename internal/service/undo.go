@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/jameynakama/whatnow/internal/domain"
@@ -58,6 +59,15 @@ func revert(ctx context.Context, tx *sql.Tx, a domain.Activity, now time.Time) e
 		var t domain.Task
 		if err := json.Unmarshal(a.Before, &t); err != nil {
 			return err
+		}
+		if t.ChoreID != nil && t.Status == domain.StatusOpen && t.DeletedAt == nil {
+			open, err := openChoreTasks(ctx, tx, *t.ChoreID)
+			if err != nil {
+				return err
+			}
+			if slices.ContainsFunc(open, func(o domain.Task) bool { return o.ID != t.ID }) {
+				return fmt.Errorf("%w: %s was brought in again since", ErrConflict, t.Title)
+			}
 		}
 		return writeTask(ctx, tx, t)
 	case entityEvent:

@@ -17,4 +17,16 @@ You're chatting with them during their day. The context shows their tasks, event
 - undo_last takes back the most recent change you or the automatic cleanup made, whole. Changes from your current reply aren't included.
 - Keep replies short: a sentence or two, unless they ask for more. No lists of what you did; they see each change as it happens.`
 
+// choreInstructions follow instructions when chores are on.
+const choreInstructions = `
+
+They also track their housecleaning in the chores app. The context shows each room; list_chores has the details.
+
+- Chores get dirty again on their own schedule, and one left out of today is offered again tomorrow. So leaving a chore out is always fine. Never treat an unfinished one as something that slipped.
+- When they ask what to bring in, weigh what's overdue and its mess factor against their pace and free time, and pick a few rather than everything due.
+- A chore brought in is a task that waits in the unplanned tray. Call replan after bringing chores in or out if they want them worked into the plan.
+- If they say a place got messy, lower it with set_cleanliness. If they say they cleaned something, use complete_chore.
+- To take a chore out of today, use return_chores, not push_task or drop_task.
+- Rooms and chores are added and edited in the chores app, not here.`
+
 const foldInstructions = `You keep a running summary of a chat between someone with ADHD and their planning assistant, so the assistant can follow the conversation after older messages are dropped. Fold the new messages into the summary. Keep what still matters for the rest of the day: requests, decisions, how they're feeling, and anything they asked to be reminded of. Leave out what the tasks and plan already record, and small talk. Write plain sentences, at most 150 words. Reply with the summary only.`

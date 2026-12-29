@@ -170,7 +170,16 @@ func (a *Agent) system(ctx context.Context, date domain.Date, sit planner.Situat
 		}
 		fmt.Fprintf(&b, "[%d] %s %s\n", e.ID, when, e.Title)
 	}
-	return prompt.System(instructions, sit.Settings.Tone(), sit.Settings.AboutMe, b.String()), nil
+	core := instructions
+	if sit.Settings.Chores {
+		core += choreInstructions
+		board, err := a.svc.ChoreBoard(ctx)
+		if err != nil {
+			return nil, err
+		}
+		b.WriteString(house(board))
+	}
+	return prompt.System(core, sit.Settings.Tone(), sit.Settings.AboutMe, b.String()), nil
 }
 
 func addDays(d domain.Date, n int) domain.Date {

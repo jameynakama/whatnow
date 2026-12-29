@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -141,6 +142,8 @@ type turn struct {
 	agent   *Agent
 	batchID int64
 	uses    []domain.ToolUse
+	// tools are what this turn offers. Chore tools are in it only with chores on.
+	tools []tool
 }
 
 // run talks to the model until it stops calling tools or runs out of rounds, and returns what it
@@ -154,6 +157,10 @@ func (t *turn) run(ctx context.Context, date domain.Date) (string, error) {
 	if sit.Model == nil {
 		return "", sit.ModelErr
 	}
+	t.tools = tools
+	if sit.Settings.Chores {
+		t.tools = slices.Concat(tools, choreTools)
+	}
 	history, err := a.history(ctx, date, sit)
 	if err != nil {
 		return "", err
@@ -166,7 +173,7 @@ func (t *turn) run(ctx context.Context, date domain.Date) (string, error) {
 		Model:     sit.Config.MainModel,
 		System:    system,
 		Messages:  history.messages,
-		Tools:     toolDefs(),
+		Tools:     toolDefs(t.tools),
 		MaxTokens: maxTokens,
 		Fallback:  true,
 	}

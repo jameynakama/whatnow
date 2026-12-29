@@ -91,7 +91,7 @@ var tools = []tool{
 		js.Object(), undoLast},
 }
 
-func toolDefs() []llm.Tool {
+func toolDefs(tools []tool) []llm.Tool {
 	defs := make([]llm.Tool, len(tools))
 	for i, t := range tools {
 		defs[i] = llm.Tool{Name: t.name, Description: t.description, Schema: t.schema}
@@ -120,7 +120,7 @@ func (t *turn) runTool(ctx context.Context, c llm.ToolCall) llm.ToolResult {
 }
 
 func (t *turn) dispatch(ctx context.Context, c llm.ToolCall) (string, any, error) {
-	for _, tl := range tools {
+	for _, tl := range t.tools {
 		if tl.name == c.Name {
 			return tl.run(ctx, t, c.Input)
 		}

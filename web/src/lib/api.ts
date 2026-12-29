@@ -30,6 +30,8 @@ export interface Task {
 	refs: Ref[] | null;
 	created_at: string;
 	updated_at: string;
+	/** The chore this task brings into today. */
+	chore_id: number | null;
 }
 
 /** What a task write sends. Every field is sent; null clears one. */
@@ -184,6 +186,8 @@ export interface Settings {
 	onboarded: boolean;
 	allowed_hosts: string[];
 	time_zone: string;
+	/** The cleaning tracker, a beta. */
+	chores: boolean;
 }
 
 export type Theme = '' | 'plain' | 'neon' | 'terminal' | 'paper' | 'vaporwave';
@@ -302,6 +306,67 @@ export interface PullResult {
 	sources: PullSource[];
 }
 
+/** A chore as it stands today. Exactly one of every_days and due_on is set. */
+export interface ChoreView {
+	id: number;
+	room_id: number;
+	title: string;
+	notes: string;
+	effort: Size;
+	mess_factor: number;
+	every_days: number | null;
+	due_on: string | null;
+	last_done_on: string | null;
+	/** 0 to 100, or null for a one-off. */
+	cleanliness: number | null;
+	next_due: string;
+	due: boolean;
+	/** Days past due, or 0. */
+	overdue: number;
+	in_today: boolean;
+	/** A one-off that was done today. */
+	finished: boolean;
+}
+
+export interface RoomView {
+	id: number;
+	name: string;
+	/** Null for a room with no repeating chores. */
+	score: number | null;
+	due: number;
+	worst_id: number | null;
+}
+
+/** The whole house today, dirtiest room first. */
+export interface Board {
+	date: string;
+	rooms: RoomView[];
+	chores: ChoreView[];
+}
+
+/** What a chore write sends. Level is read only when a chore starts repeating. */
+export interface ChoreFields {
+	title: string;
+	notes: string;
+	effort: Size;
+	mess_factor: number;
+	every_days: number | null;
+	due_on: string | null;
+	level: number | null;
+}
+
+export interface ChorePreset {
+	title: string;
+	every_days: number;
+	effort: Size;
+	mess_factor: number;
+}
+
+export interface RoomType {
+	name: string;
+	chores: ChorePreset[];
+}
+
 export class ApiError extends Error {
 	constructor(
 		readonly status: number,
@@ -389,6 +454,21 @@ export const api = {
 		request<Mutation>('POST', `/integrations/${id}/skipped`, { key, title, event_id }),
 	unskip: (id: string, key: string) =>
 		request<Integration>('DELETE', `/integrations/${id}/skipped/${encodeURIComponent(key)}`),
+	chores: () => request<Board>('GET', '/chores'),
+	chorePresets: () => request<RoomType[]>('GET', '/chores/presets'),
+	/** Brings chores into today as tasks. Ones already in today are left as they are. */
+	sendChores: (ids: number[]) => request<Mutation>('POST', '/chores/send', { ids }),
+	returnChores: (ids: number[]) => request<Mutation>('POST', '/chores/return', { ids }),
+	updateChore: (id: number, fields: ChoreFields) => request<Mutation>('PUT', `/chores/${id}`, fields),
+	deleteChore: (id: number) => request<Mutation>('DELETE', `/chores/${id}`),
+	completeChore: (id: number) => request<Mutation>('POST', `/chores/${id}/done`),
+	setChoreLevel: (id: number, level: number) => request<Mutation>('POST', `/chores/${id}/level`, { level }),
+	createRoom: (name: string, chores: ChoreFields[]) => request<Mutation>('POST', '/rooms', { name, chores }),
+	renameRoom: (id: number, name: string) => request<Mutation>('PUT', `/rooms/${id}`, { name }),
+	deleteRoom: (id: number) => request<Mutation>('DELETE', `/rooms/${id}`),
+	/** Makes a whole room dirtier. The server refuses to raise one. */
+	lowerRoom: (id: number, level: number) => request<Mutation>('POST', `/rooms/${id}/level`, { level }),
+	createChore: (room: number, fields: ChoreFields) => request<Mutation>('POST', `/rooms/${room}/chores`, fields),
 	clock: () => request<{ now: string }>('GET', '/clock')
 };
 

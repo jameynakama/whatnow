@@ -16,6 +16,7 @@ const task = (id: number, over: Partial<Task> = {}): Task => ({
 	refs: null,
 	created_at: `2026-10-0${id}T15:00:00Z`,
 	updated_at: '2026-10-05T15:00:00Z',
+	chore_id: null,
 	...over
 });
 

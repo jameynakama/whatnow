@@ -15,7 +15,8 @@ const task = (id: number, status: Status = 'open'): Task => ({
 	status,
 	refs: null,
 	created_at: '2026-10-01T15:00:00Z',
-	updated_at: '2026-10-05T15:00:00Z'
+	updated_at: '2026-10-05T15:00:00Z',
+	chore_id: null
 });
 
 const today: Today = {

@@ -15,7 +15,8 @@ const task: Task = {
 	status: 'open',
 	refs: [{ label: 'FLEX1-666' }],
 	created_at: '2026-10-05T15:00:00Z',
-	updated_at: '2026-10-05T15:00:00Z'
+	updated_at: '2026-10-05T15:00:00Z',
+	chore_id: null
 };
 
 describe('task form', () => {

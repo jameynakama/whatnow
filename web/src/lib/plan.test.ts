@@ -15,7 +15,8 @@ const task = (id: number, status: Status = 'open', updated_at = '2026-10-05T15:0
 	status,
 	refs: null,
 	created_at: '2026-10-01T15:00:00Z',
-	updated_at
+	updated_at,
+	chore_id: null
 });
 
 const today = (over: Partial<Today> = {}): Today => ({

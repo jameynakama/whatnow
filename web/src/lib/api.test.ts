@@ -57,7 +57,8 @@ describe('configured', () => {
 			theme: '',
 			onboarded: true,
 			allowed_hosts: [],
-			time_zone: ''
+			time_zone: '',
+			chores: false
 		},
 		keys: { anthropic: key, openai: '' }
 	});

@@ -3,6 +3,7 @@ import { api, type SettingsView } from './api';
 import { celebration } from './celebrate';
 import { cheer } from './cheer';
 import { chat } from './chat.svelte';
+import { chores } from './chores.svelte';
 import { Stream } from './stream.svelte';
 import { due, nudges, type Nudge } from './nudges';
 import { morningDue } from './time';
@@ -28,10 +29,12 @@ class Live {
 				const size = celebration(d, today.today, today.tasks);
 				if (size) cheer(size, d.activity.filter((a) => a.entity === 'task').map((a) => a.entity_id));
 				today.changed();
+				chores.changed();
 				toasts.applied(d);
 			},
 			'batch.undone': (d) => {
 				today.changed();
+				chores.changed();
 				toasts.undone(d.batch_id);
 				chat.markUndone(d.batch_id);
 			},
@@ -47,6 +50,7 @@ class Live {
 		() => {
 			work.reset();
 			today.changed();
+			chores.changed();
 			chat.load().catch((err) => toasts.error(err));
 		}
 	);
@@ -82,6 +86,7 @@ class Live {
 	// morning when the new day has no plan yet.
 	async #caughtUp(): Promise<void> {
 		await this.#sync();
+		chores.changed();
 		const seen = today.today?.date;
 		try {
 			await today.refresh();

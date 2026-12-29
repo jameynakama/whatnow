@@ -14,7 +14,8 @@ const fresh: Settings = {
 	theme: '',
 	onboarded: false,
 	allowed_hosts: [],
-	time_zone: ''
+	time_zone: '',
+	chores: false
 };
 
 describe('welcomeDue', () => {

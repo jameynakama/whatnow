@@ -20,6 +20,7 @@ const settings = (over: Partial<Settings> = {}): Settings => ({
 	onboarded: true,
 	allowed_hosts: [],
 	time_zone: '',
+	chores: false,
 	...over
 });
 
@@ -39,6 +40,7 @@ const task = (id: number, over: Partial<Task> = {}): Task => ({
 	size: null,
 	energy: null,
 	feeling: '',
+	chore_id: null,
 	due_on: date,
 	not_before: null,
 	status: 'open',

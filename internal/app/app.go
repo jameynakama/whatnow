@@ -100,7 +100,7 @@ func Open(o Options) (*App, error) {
 		pulls = []integrations.Integration{gcal.New(guarded), jira.New(guarded), linear.NewAt(guarded, o.LinearURL)}
 		loc = SavedLoc(context.Background(), db)
 	}
-	svc := service.New(db, o.Now)
+	svc := service.New(db, o.Now, loc)
 	hub := stream.NewHub()
 	active := func(ctx context.Context) (llm.Client, settings.ProviderConfig, settings.Settings, error) {
 		s, err := settings.Load(ctx, db)

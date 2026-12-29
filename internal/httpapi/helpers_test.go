@@ -59,7 +59,7 @@ func newAPIHosted(t *testing.T, hosted bool) *testAPI {
 	}
 	t.Cleanup(func() { db.Close() })
 	now := func() time.Time { return time.Date(2026, 10, 5, 14, 0, 0, 0, time.UTC) } // 09:00 local
-	svc := service.New(db, now)
+	svc := service.New(db, now, testLoc)
 	api := &testAPI{t: t, hub: stream.NewHub(), svc: svc, models: settings.ProviderConfig{MainModel: "main", LightModel: "light"}}
 	active := func(context.Context) (llm.Client, settings.ProviderConfig, settings.Settings, error) {
 		if api.model == nil {

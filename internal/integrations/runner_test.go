@@ -122,7 +122,7 @@ func newEnvWith(t *testing.T, vaultFor func(*sql.DB) secrets.Store) env {
 	}
 	t.Cleanup(func() { db.Close() })
 	clock := func() time.Time { return now }
-	svc := service.New(db, clock)
+	svc := service.New(db, clock, loc)
 	hub := stream.NewHub()
 	f := &fake{feeds: map[string][]integrations.Event{}}
 	b := &board{}

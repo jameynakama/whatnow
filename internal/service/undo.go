@@ -113,6 +113,26 @@ func revert(ctx context.Context, tx *sql.Tx, a domain.Activity, now time.Time) e
 		}
 		_, err = tx.ExecContext(ctx, `INSERT OR IGNORE INTO blockers (task_id, blocked_by_id) VALUES (?, ?)`, b.TaskID, b.BlockedByID)
 		return err
+	case entityRoom:
+		if a.Before == nil {
+			_, err := tx.ExecContext(ctx, `UPDATE rooms SET deleted_at = ? WHERE id = ?`, formatTime(now), a.EntityID)
+			return err
+		}
+		var r domain.Room
+		if err := json.Unmarshal(a.Before, &r); err != nil {
+			return err
+		}
+		return writeRoom(ctx, tx, r)
+	case entityChore:
+		if a.Before == nil {
+			_, err := tx.ExecContext(ctx, `UPDATE chores SET deleted_at = ? WHERE id = ?`, formatTime(now), a.EntityID)
+			return err
+		}
+		var c domain.Chore
+		if err := json.Unmarshal(a.Before, &c); err != nil {
+			return err
+		}
+		return writeChore(ctx, tx, c)
 	}
 	return fmt.Errorf("revert: unknown entity %q", a.Entity)
 }

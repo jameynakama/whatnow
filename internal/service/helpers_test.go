@@ -11,6 +11,9 @@ import (
 	"github.com/jameynakama/whatnow/internal/store"
 )
 
+// loc is UTC-5. The clock starts at 04:00 local on Monday 2026-10-05.
+var loc = time.FixedZone("UTC-5", -5*3600)
+
 type testClock struct{ t time.Time }
 
 func (c *testClock) now() time.Time          { return c.t }
@@ -24,7 +27,7 @@ func newService(t *testing.T) (*service.Service, *testClock) {
 	}
 	t.Cleanup(func() { db.Close() })
 	clock := &testClock{t: time.Date(2026, 10, 5, 9, 0, 0, 0, time.UTC)}
-	return service.New(db, clock.now), clock
+	return service.New(db, clock.now, loc), clock
 }
 
 func newBatch(t *testing.T, svc *service.Service, actor domain.Actor) int64 {

@@ -1,5 +1,5 @@
-// Package service is the only write path for tasks, blockers, events, and days. Every write belongs to a
-// batch and records an activity row with before and after snapshots, which is what undo replays.
+// Package service is the only write path for tasks, blockers, events, days, rooms, and chores. Every
+// write belongs to a batch and records an activity row with before and after snapshots, which is what undo replays.
 package service
 
 import (
@@ -24,6 +24,8 @@ const (
 	entityBlocker = "blocker"
 	entityEvent   = "event"
 	entityDay     = "day"
+	entityRoom    = "room"
+	entityChore   = "chore"
 
 	actionCreate = "create"
 	actionUpdate = "update"
@@ -37,10 +39,12 @@ const (
 type Service struct {
 	db  *sql.DB
 	now func() time.Time
+	// loc is the user's time zone, which decides the date a chore is done on.
+	loc *time.Location
 }
 
-func New(db *sql.DB, now func() time.Time) *Service {
-	return &Service{db: db, now: now}
+func New(db *sql.DB, now func() time.Time, loc *time.Location) *Service {
+	return &Service{db: db, now: now, loc: loc}
 }
 
 // NewBatch starts a batch. Every write names one, and undo reverts a whole batch at once.

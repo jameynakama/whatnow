@@ -95,7 +95,7 @@ func newFixture(t *testing.T, replies ...any) *fixture {
 	}
 	t.Cleanup(func() { db.Close() })
 	now := func() time.Time { return time.Date(2026, 10, 5, 14, 0, 0, 0, time.UTC) }
-	f := &fixture{svc: service.New(db, now), hub: stream.NewHub(), model: &model{t: t, replies: replies}, configured: true}
+	f := &fixture{svc: service.New(db, now, loc), hub: stream.NewHub(), model: &model{t: t, replies: replies}, configured: true}
 	f.settings = settings.Defaults()
 	f.settings.Provider = settings.Anthropic
 	f.settings.Style = "dry humor"

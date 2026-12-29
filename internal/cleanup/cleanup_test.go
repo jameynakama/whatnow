@@ -47,7 +47,7 @@ func newFixture(t *testing.T, model replyFunc) *fixture {
 	}
 	t.Cleanup(func() { db.Close() })
 	now := func() time.Time { return time.Date(2026, 10, 5, 14, 0, 0, 0, time.UTC) } // 09:00 local
-	svc := service.New(db, now)
+	svc := service.New(db, now, loc)
 	hub := stream.NewHub()
 	s := settings.Defaults()
 	s.Provider = settings.Anthropic

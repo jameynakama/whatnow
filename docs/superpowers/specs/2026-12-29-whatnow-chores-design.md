@@ -227,8 +227,3 @@ it brings in should fit the pace and the free time. To place what it added, it r
 - With chores off: no agent tools, no context block, no menu item.
 - End to end: add a room from a preset, bring a chore in from the morning, finish it on Today, and see
   its room get cleaner. Send a day from the schedule and find it in Unplanned.
-
-## Left to the builder
-
-Package and file layout, route names under `/api/v1/`, table definitions, component structure, how
-the annotation reaches `facts`, the agent's exact tool names and wording, and copy.

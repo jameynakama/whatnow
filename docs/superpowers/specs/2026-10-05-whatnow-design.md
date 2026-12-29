@@ -114,6 +114,7 @@ change; there are always five levels.
 | `store` | SQLite access, embedded migrations, query functions |
 | `service` | The only write path. Records activity, assigns batches, handles undo. REST handlers and agent tools both call it. |
 | `facts` | Pure functions: free gaps, blocked set, push counts, annotations. No I/O. |
+| `chores` | Pure functions: how clean a chore is, when it's due, room scores. Also the presets. No I/O. |
 | `llm` | Provider interface, with Anthropic and OpenAI-compatible implementations. Messages, tool calls, streaming. |
 | `prompt` | Assembles the layered persona and renders facts into context |
 | `cleanup` | One structured LLM call per raw card. Applies its result as one batch. |

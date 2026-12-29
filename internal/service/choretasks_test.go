@@ -254,3 +254,43 @@ func TestChoreTasksBefore(t *testing.T) {
 		}
 	}
 }
+
+func TestUndoNeverLeavesATaskWithoutItsChore(t *testing.T) {
+	ctx := context.Background()
+	open := func(svc *service.Service, id int64) bool {
+		_, err := svc.GetTask(ctx, id)
+		return err == nil
+	}
+	t.Run("the room's creation is undone while its chore is in today", func(t *testing.T) {
+		svc, _ := newService(t)
+		batch := newBatch(t, svc, domain.ActorUser)
+		if _, err := svc.CreateRoom(ctx, batch, "Attic", []service.ChoreFields{repeating("Dust", 30, 1, 0)}); err != nil {
+			t.Fatal(err)
+		}
+		task := sendChores(t, svc, board(t, svc).Chores[0].ID)[0]
+		if err := svc.Undo(ctx, batch); err != nil {
+			t.Fatal(err)
+		}
+		if open(svc, task.ID) {
+			t.Error("the task outlived its chore")
+		}
+	})
+	t.Run("taking a chore out is undone after the chore was deleted", func(t *testing.T) {
+		svc, _ := newService(t)
+		_, made := createRoom(t, svc, "Kitchen", repeating("Mop", 7, 2, 0))
+		task := sendChores(t, svc, made[0].ID)[0]
+		batch := newBatch(t, svc, domain.ActorUser)
+		if err := svc.ReturnChores(ctx, batch, []int64{made[0].ID}); err != nil {
+			t.Fatal(err)
+		}
+		if err := svc.DeleteChore(ctx, newBatch(t, svc, domain.ActorUser), made[0].ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := svc.Undo(ctx, batch); err != nil {
+			t.Fatal(err)
+		}
+		if open(svc, task.ID) {
+			t.Error("the task came back without its chore")
+		}
+	})
+}

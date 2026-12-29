@@ -187,3 +187,26 @@ func TestMorningReturnsEarlierChoresAndKeepsTodays(t *testing.T) {
 		})
 	}
 }
+
+func TestWrapReviewAsksOnlyAboutOrdinaryTasks(t *testing.T) {
+	h := newHouse(t)
+	ctx := context.Background()
+	h.sendChore(t)
+	milk, err := h.svc.CreateTask(ctx, h.batch(t), service.TaskFields{Title: "buy milk"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.startDay(t)
+	h.model = &script{t: t, replies: []any{map[string]any{"suggestions": []any{
+		map[string]any{"task_id": milk.ID, "action": planner.ActionDrop, "until": ""}}}}}
+	review, err := h.planner.WrapReview(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(review.Suggestions) != 1 || review.Suggestions[0].TaskID != milk.ID || review.Fallback {
+		t.Errorf("review = %+v", review)
+	}
+	if got := system(h.model.sent[0]); !strings.Contains(got, "buy milk") || strings.Contains(got, "Mop") {
+		t.Errorf("prompt:\n%s", got)
+	}
+}

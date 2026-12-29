@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -109,6 +110,7 @@ func (p *Planner) review(ctx context.Context, day domain.Day) (Review, error) {
 	if err != nil {
 		return r, err
 	}
+	st.facts.Tasks = slices.DeleteFunc(st.facts.Tasks, func(t facts.TaskFacts) bool { return t.Task.ChoreID != nil })
 	reply, err := p.askSuggestions(ctx, st, r)
 	if err != nil {
 		fallbackNote(err)

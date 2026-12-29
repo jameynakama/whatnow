@@ -44,6 +44,14 @@ func (s *Service) Undo(ctx context.Context, batch int64) error {
 				return err
 			}
 		}
+		// An undo can remove a chore that's in today, or restore the task of one deleted since.
+		_, err = tx.ExecContext(ctx, `UPDATE tasks SET deleted_at = ?
+			WHERE chore_id IS NOT NULL AND status = ? AND deleted_at IS NULL AND chore_id NOT IN (
+				SELECT c.id FROM chores c JOIN rooms r ON r.id = c.room_id
+				WHERE c.deleted_at IS NULL AND r.deleted_at IS NULL)`, formatTime(now), domain.StatusOpen)
+		if err != nil {
+			return err
+		}
 		_, err = tx.ExecContext(ctx, `UPDATE batches SET undone_at = ? WHERE id = ?`, formatTime(now), batch)
 		return err
 	})

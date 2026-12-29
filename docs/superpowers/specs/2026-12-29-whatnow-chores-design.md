@@ -118,7 +118,8 @@ Wednesday's chores on Tuesday gets ahead on them.
 | The chore or its room is deleted | Deleted | Deleted, if it was in today |
 
 Each row is one batch, so one undo reverts both sides. Rooms and chores are written through
-`service` with activity rows like everything else, and undo learns both entities.
+`service` with activity rows like everything else, and undo learns both entities. An undo that leaves
+a chore or its room gone takes the open task with it too.
 
 - **No push.** A chore task can't be put off to a date, since the chore already has its own
   schedule. Its card offers **Back to chores** in place of Push and Drop, and a push through the API,

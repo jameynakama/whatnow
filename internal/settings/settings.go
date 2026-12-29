@@ -75,6 +75,8 @@ type Settings struct {
 	// TimeZone is an IANA name. Hosted users set it, since the server's clock isn't theirs;
 	// empty in local mode, which uses the machine's.
 	TimeZone string `json:"time_zone"`
+	// Chores turns on the cleaning tracker, a beta. Turning it off hides it and keeps its data.
+	Chores bool `json:"chores"`
 }
 
 // Nudges turns each kind of nudge on or off. The web client sends them; the server only keeps

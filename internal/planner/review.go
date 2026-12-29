@@ -11,6 +11,7 @@ import (
 	"github.com/jameynakama/whatnow/internal/facts"
 	js "github.com/jameynakama/whatnow/internal/jsonschema"
 	"github.com/jameynakama/whatnow/internal/service"
+	"github.com/jameynakama/whatnow/internal/stream"
 )
 
 // Action is what happens to an unfinished task at the end of a day.
@@ -69,8 +70,12 @@ func (p *Planner) WrapReview(ctx context.Context) (Review, error) {
 
 // MorningReview reviews the last day before today if it was never wrapped up, so the morning can
 // reconcile it. It returns nil when there is nothing to reconcile. However many days were
-// skipped, only the last one started is reviewed.
+// skipped, only the last one started is reviewed. Chores left over from earlier days go back first,
+// so the morning can offer them again.
 func (p *Planner) MorningReview(ctx context.Context) (*Review, error) {
+	if err := p.returnChores(ctx); err != nil {
+		return nil, err
+	}
 	day, err := p.unwrapped(ctx)
 	if day == nil || err != nil {
 		return nil, err
@@ -124,7 +129,8 @@ func (p *Planner) review(ctx context.Context, day domain.Day) (Review, error) {
 }
 
 // outcome returns what got done on a day and what's still unfinished from its plan: open,
-// not deleted, and not already pushed past today.
+// not deleted, and not already pushed past today. An unfinished chore isn't listed: it goes back to
+// chores on its own, so there's nothing to decide about it.
 func (p *Planner) outcome(ctx context.Context, day domain.Day) (done, unfinished []domain.Task, err error) {
 	start, err := time.ParseInLocation(time.DateOnly, string(day.Date), p.loc)
 	if err != nil {
@@ -150,11 +156,29 @@ func (p *Planner) outcome(ctx context.Context, day domain.Day) (done, unfinished
 		if err != nil {
 			return nil, nil, err
 		}
-		if facts.Eligible(t, today) {
+		if t.ChoreID == nil && facts.Eligible(t, today) {
 			unfinished = append(unfinished, t)
 		}
 	}
 	return done, unfinished, nil
+}
+
+// returnChores takes chores from before today out of the list, in a batch of their own.
+func (p *Planner) returnChores(ctx context.Context) error {
+	left, err := p.svc.ChoreTasksBefore(ctx, p.Date())
+	if err != nil || len(left) == 0 {
+		return err
+	}
+	batch, err := p.applyTriage(ctx, nil, left)
+	if err != nil {
+		return err
+	}
+	acts, err := p.svc.BatchActivity(ctx, batch)
+	if err != nil {
+		return err
+	}
+	p.hub.PublishBatch(batch, stream.SourceTriage, acts)
+	return nil
 }
 
 func (p *Planner) askSuggestions(ctx context.Context, st state, r Review) (suggestReply, error) {

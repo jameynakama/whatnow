@@ -8,6 +8,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/jameynakama/whatnow/internal/chores"
 	"github.com/jameynakama/whatnow/internal/domain"
 )
 
@@ -24,6 +25,8 @@ type Input struct {
 	PushCounts map[int64]int
 	// Musts are the current plan's must tier. A must raises the urgency of whatever blocks it.
 	Musts map[int64]bool
+	// Chores maps a chore ID to its chore, for the tasks that came from one.
+	Chores map[int64]domain.Chore
 }
 
 type Gap struct {
@@ -126,6 +129,11 @@ func Compute(in Input) Facts {
 			continue
 		}
 		tf := TaskFacts{Task: t, BlockedBy: waitsOn[t.ID]}
+		if t.ChoreID != nil {
+			if c, ok := in.Chores[*t.ChoreID]; ok {
+				tf.Annotations = append(tf.Annotations, chores.Annotation(c, f.Today))
+			}
+		}
 		if t.DueOn != nil {
 			tf.Annotations = append(tf.Annotations, due(*t.DueOn, f.Today))
 		}

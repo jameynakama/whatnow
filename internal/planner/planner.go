@@ -123,6 +123,14 @@ func (p *Planner) gather(ctx context.Context, withModel bool) (state, error) {
 	if err != nil {
 		return st, err
 	}
+	cs, err := p.svc.ListChores(ctx)
+	if err != nil {
+		return st, err
+	}
+	byID := map[int64]domain.Chore{}
+	for _, c := range cs {
+		byID[c.ID] = c
+	}
 	musts := map[int64]bool{}
 	if st.plan != nil {
 		for _, e := range st.plan.Entries {
@@ -132,7 +140,7 @@ func (p *Planner) gather(ctx context.Context, withModel bool) (state, error) {
 		}
 	}
 	st.facts = facts.Compute(facts.Input{Now: now, Loc: p.loc, EndOfDay: st.settings.EndOfDay, Tasks: tasks,
-		Blockers: blockers, Events: events, PushCounts: pushes, Musts: musts})
+		Blockers: blockers, Events: events, PushCounts: pushes, Musts: musts, Chores: byID})
 	return st, nil
 }
 

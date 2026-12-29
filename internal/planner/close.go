@@ -22,7 +22,7 @@ type Triage struct {
 
 const summaryTokens = 2048
 
-// Close wraps up a day. It applies the triage as one user batch, wraps the day with the note, and
+// Close wraps up a day. It applies the triage and returns unfinished chores as one user batch, wraps the day with the note, and
 // has the light model write the day's summary. It returns the batch, or 0 when the triage changed
 // nothing. A summary that fails is logged and left empty: it's context for later, never worth
 // failing a wrap-up over. It writes no reflection; WrapUp does, since only today's goodnight is
@@ -41,7 +41,16 @@ func (p *Planner) Close(ctx context.Context, day domain.Day, triage []Triage, no
 	if err := checkStale(triage, unfinished); err != nil {
 		return 0, day, err
 	}
-	batch, err := p.applyTriage(ctx, triage)
+	// Closing an earlier day must leave the chores already picked for today.
+	before := p.Date()
+	if day.Date == before {
+		before = p.tomorrow()
+	}
+	chores, err := p.svc.ChoreTasksBefore(ctx, before)
+	if err != nil {
+		return 0, day, err
+	}
+	batch, err := p.applyTriage(ctx, triage, chores)
 	if err != nil {
 		return 0, day, err
 	}
@@ -135,10 +144,22 @@ func checkStale(triage []Triage, unfinished []domain.Task) error {
 	return nil
 }
 
-// applyTriage writes every push and drop in one user batch. If any write fails, the batch is
-// undone, so the triage applies whole or not at all.
-func (p *Planner) applyTriage(ctx context.Context, triage []Triage) (int64, error) {
+// applyTriage writes every push and drop, and deletes the leftover chore tasks, in one user batch. If
+// any write fails, the batch is undone, so the triage applies whole or not at all. It returns 0 when
+// there was nothing to write.
+func (p *Planner) applyTriage(ctx context.Context, triage []Triage, chores []domain.Task) (int64, error) {
 	var batch int64
+	if len(chores) > 0 {
+		var err error
+		if batch, err = p.svc.NewBatch(ctx, domain.ActorUser); err != nil {
+			return 0, err
+		}
+	}
+	for _, t := range chores {
+		if err := p.svc.DeleteTask(ctx, batch, t.ID); err != nil {
+			return 0, errors.Join(err, p.svc.Undo(ctx, batch))
+		}
+	}
 	for _, t := range triage {
 		if t.Action == ActionRollOver {
 			continue

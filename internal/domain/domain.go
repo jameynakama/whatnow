@@ -76,6 +76,39 @@ type Task struct {
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 	DeletedAt *time.Time `json:"deleted_at"`
+	// ChoreID is the chore this task brings into today, or nil for an ordinary task.
+	ChoreID *int64 `json:"chore_id"`
+}
+
+// Room is a room of the house, holding chores.
+type Room struct {
+	ID        int64      `json:"id"`
+	Name      string     `json:"name"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	DeletedAt *time.Time `json:"deleted_at"`
+}
+
+// Chore is a piece of cleaning in a room. It either repeats every EveryDays or is a one-off due on
+// DueOn, never both.
+type Chore struct {
+	ID     int64  `json:"id"`
+	RoomID int64  `json:"room_id"`
+	Title  string `json:"title"`
+	Notes  string `json:"notes"`
+	// Effort sizes the task the chore becomes. MessFactor, 1 to 3, weighs it in the room's score.
+	Effort     Size  `json:"effort"`
+	MessFactor int   `json:"mess_factor"`
+	EveryDays  *int  `json:"every_days"`
+	DueOn      *Date `json:"due_on"`
+	// Level is how clean a repeating chore was on LevelOn, from 0 to 100. How clean it is now is
+	// worked out from there.
+	Level      float64    `json:"level"`
+	LevelOn    *Date      `json:"level_on"`
+	LastDoneOn *Date      `json:"last_done_on"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+	DeletedAt  *time.Time `json:"deleted_at"`
 }
 
 // Blocker says TaskID cannot start until BlockedByID is finished.

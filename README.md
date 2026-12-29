@@ -34,6 +34,8 @@ For a feel of a whole day, from the morning brain dump to the wrap-up, read [dem
   computer* and run `whatnow jira setup` once on a Mac that can reach it (install with
   `brew install jameynakama/tap/whatnow`). After that, `whatnow jira push` sends your search and the
   next pull offers it.
+- **Chores (beta, off by default):** track how clean each room is as it gets dirty again over time,
+  and bring what's due into your day. Turn it on in settings.
 
 You can shape it in settings. *Assistant style* sets its voice ("playful and friendly, with the
 odd koan"). *About me* tells the planner how you work ("my focus peaks before lunch", "meetings

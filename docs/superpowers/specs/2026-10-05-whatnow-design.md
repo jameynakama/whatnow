@@ -97,6 +97,8 @@ would violate those terms once the app is distributed to others.
   in one agent turn or one cleanup run share a batch.
 - **Message:** chat history, keyed by date rather than day, so chat works before the day is started.
 - **DaySummary:** a short summary of each day, written by the light model.
+- **Room** and **Chore:** the chores beta, off by default. A chore brought into a day is a task with a
+  `chore_id` (`2026-12-29-whatnow-chores-design.md`).
 - **Settings:** provider, models, base URL, assistant style (500 characters at most), about me
   (1000 characters at most), nudge toggles, end-of-day time, and alert lead time. API keys go in
   the OS keychain through `go-keyring` and are never stored in SQLite. Hosted mode seals them in the

@@ -31,19 +31,26 @@ test('chores stay out of the way until Settings turns them on', async ({ page, r
 	await expect(page.getByRole('link', { name: 'Chores' })).toHaveCount(0);
 
 	await page.goto('/settings');
-	await page.getByRole('checkbox', { name: /^Chores:/ }).check();
-	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.getByRole('link', { name: 'Beta' }).click();
+	const toggle = page.getByRole('checkbox', { name: 'Chores' });
+	await toggle.check();
+	await page.getByRole('link', { name: 'Open chores' }).click();
+	await expect(page.getByText('No rooms yet')).toBeVisible();
 	await page.goto('/');
 	await page.getByLabel('Menu').click();
-	await page.getByRole('link', { name: 'Chores' }).click();
-	await expect(page.getByText('No rooms yet')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Chores' })).toBeVisible();
 
 	// Picking a theme saves the whole settings document, and must keep chores on.
 	await page.goto('/settings');
 	await page.getByLabel('Paper').check();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-	await page.reload();
-	await expect(page.getByRole('checkbox', { name: /^Chores:/ })).toBeChecked();
+	await page.goto('/settings/beta');
+	await expect(toggle).toBeChecked();
+
+	await toggle.uncheck();
+	await expect(page.getByRole('link', { name: 'Open chores' })).toHaveCount(0);
+	await page.goto('/chores');
+	await expect(page.getByText("it's off")).toBeVisible();
 });
 
 test('a chore from a preset goes through the morning and cleans its room', async ({ page, request }) => {

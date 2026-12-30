@@ -31,8 +31,8 @@ fields existed pick up the defaults.
 
 ### The page
 
-`/settings` is the General section of the settings sidebar (Integrations is the other, in
-`2026-10-12-whatnow-integrations-design.md`), with four sections and one **Save**:
+`/settings` is the General section of the settings sidebar (the others are Integrations, in
+`2026-10-12-whatnow-integrations-design.md`, and Beta, in `2026-12-29-whatnow-chores-design.md`), with four sections and one **Save**:
 
 - **Connection:** provider, key, main and light models, base URL, and **Test connection**, as
   they are now.

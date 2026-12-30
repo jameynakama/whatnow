@@ -29,7 +29,7 @@
 		<a href="/">← whatnow</a>
 	</header>
 	{#if live.view && !live.view.settings.chores}
-		<p>Chores is a beta, and it's off. Turn it on in <a href="/settings">Settings</a>.</p>
+		<p>Chores is a beta, and it's off. Turn it on in <a href="/settings/beta">Settings</a>.</p>
 	{:else if chores.board}
 		<nav aria-label="Chores sections">
 			{#each tabs as t (t.href)}

@@ -6,7 +6,8 @@
 
 	const sections = [
 		{ href: '/settings', label: 'General' },
-		{ href: '/settings/integrations', label: 'Integrations' }
+		{ href: '/settings/integrations', label: 'Integrations' },
+		{ href: '/settings/beta', label: 'Beta' }
 	];
 </script>
 

@@ -49,8 +49,8 @@ something nobody else can reach.
 
 ## Turning it on
 
-Settings gains `chores`, a boolean that defaults to false, shown as a toggle under a **Beta**
-heading on the General page. When on, the header menu gains **Chores**, Today and the morning gain
+Settings gains `chores`, a boolean that defaults to false. Its toggle is on a **Beta** page in the
+settings sidebar and saves at once. It isn't advertised outside settings. When on, the header menu gains **Chores**, Today and the morning gain
 their pickers, and the agent gains its tools. Turning it off hides all of that and keeps the data.
 Chore tasks already in today stay, and completing one still updates its chore.
 

@@ -219,3 +219,15 @@ func TestSessionLocal(t *testing.T) {
 		t.Errorf("body = %s", rec.Body.String())
 	}
 }
+
+func TestSavingAKeyWithoutAKeychainSaysWhatToDo(t *testing.T) {
+	keyring.MockInitWithError(errors.New("no Secret Service"))
+	t.Cleanup(keyring.MockInit)
+	api := newAPI(t)
+	rec := api.do(http.MethodPut, "/api/v1/settings/keys/openai", map[string]string{"key": "sk-secret"})
+	wantStatus(t, rec, http.StatusServiceUnavailable)
+	body := rec.Body.String()
+	if !strings.Contains(body, "keychain") || !strings.Contains(body, "OPENAI_API_KEY") || strings.Contains(body, "sk-secret") {
+		t.Errorf("body = %s", body)
+	}
+}

@@ -17,6 +17,9 @@ import (
 
 const keychainService = "whatnow"
 
+// ErrKeychain means the OS keychain wouldn't take a secret. Linux often has no keychain running.
+var ErrKeychain = errors.New("couldn't save to this computer's keychain")
+
 // Store holds named secrets. Get returns "" for a name that isn't set, and deleting a missing name
 // is not an error.
 type Store interface {
@@ -37,7 +40,10 @@ func (Keychain) Get(_ context.Context, name string) (string, error) {
 }
 
 func (Keychain) Set(_ context.Context, name, value string) error {
-	return keyring.Set(keychainService, name, value)
+	if err := keyring.Set(keychainService, name, value); err != nil {
+		return fmt.Errorf("%w: %w", ErrKeychain, err)
+	}
+	return nil
 }
 
 func (Keychain) Delete(_ context.Context, name string) error {

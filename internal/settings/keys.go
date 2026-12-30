@@ -74,7 +74,11 @@ func (k Keys) Set(ctx context.Context, p Provider, key string) error {
 	if key == "" {
 		return fmt.Errorf("%w: key is empty", ErrInvalid)
 	}
-	return k.store.Set(ctx, string(p), key)
+	err := k.store.Set(ctx, string(p), key)
+	if errors.Is(err, secrets.ErrKeychain) {
+		return fmt.Errorf("%w. Set %s in the environment instead", err, envVars[p])
+	}
+	return err
 }
 
 // Delete removes a provider's key. Deleting a key that isn't there is fine.

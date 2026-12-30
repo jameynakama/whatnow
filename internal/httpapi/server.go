@@ -21,6 +21,7 @@ import (
 	"github.com/jameynakama/whatnow/internal/integrations"
 	"github.com/jameynakama/whatnow/internal/llm"
 	"github.com/jameynakama/whatnow/internal/planner"
+	"github.com/jameynakama/whatnow/internal/secrets"
 	"github.com/jameynakama/whatnow/internal/service"
 	"github.com/jameynakama/whatnow/internal/settings"
 	"github.com/jameynakama/whatnow/internal/stream"
@@ -226,6 +227,8 @@ func writeError(w http.ResponseWriter, err error) {
 		writeJSON(w, http.StatusNotFound, errorBody{err.Error()})
 	case errors.Is(err, service.ErrConflict), errors.Is(err, planner.ErrNoDay), errors.Is(err, agent.ErrBusy):
 		writeJSON(w, http.StatusConflict, errorBody{err.Error()})
+	case errors.Is(err, secrets.ErrKeychain):
+		writeJSON(w, http.StatusServiceUnavailable, errorBody{err.Error()})
 	default:
 		log.Printf("internal error: %v", err)
 		writeJSON(w, http.StatusInternalServerError, errorBody{"internal error"})

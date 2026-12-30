@@ -151,7 +151,8 @@ func Compute(in Input) Facts {
 		case n > 1:
 			tf.Annotations = append(tf.Annotations, fmt.Sprintf("pushed %d times", n))
 		}
-		if t.Size != nil && len(f.Gaps) > 0 && longest < minGap[*t.Size] {
+		// A chore's size is how much effort it feels like, not how long it takes.
+		if t.ChoreID == nil && t.Size != nil && len(f.Gaps) > 0 && longest < minGap[*t.Size] {
 			tf.Annotations = append(tf.Annotations, fmt.Sprintf("too big for any free gap today (the longest is %s)", Duration(longest)))
 		}
 		f.Tasks = append(f.Tasks, tf)

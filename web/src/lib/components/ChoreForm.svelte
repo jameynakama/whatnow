@@ -103,9 +103,9 @@
 			<label>
 				<span class="label">Effort</span>
 				<select class="field" bind:value={form.effort}>
-					<option value="S">S, under an hour</option>
-					<option value="M">M, one to three hours</option>
-					<option value="L">L, more</option>
+					<option value="S">Small</option>
+					<option value="M">Medium</option>
+					<option value="L">Large</option>
 				</select>
 			</label>
 			<label>

@@ -210,3 +210,23 @@ func TestWrapReviewAsksOnlyAboutOrdinaryTasks(t *testing.T) {
 		t.Errorf("prompt:\n%s", got)
 	}
 }
+
+func TestAChoresEffortIsntHours(t *testing.T) {
+	h := newHouse(t)
+	chore := h.sendChore(t)
+	m := domain.SizeM
+	report, err := h.svc.CreateTask(context.Background(), h.batch(t), service.TaskFields{Title: "write report", Size: &m})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Half an hour before the day ends, no M task fits.
+	h.now = time.Date(2026, 10, 5, 17, 0, 0, 0, loc)
+	h.model = &script{t: t, replies: []any{map[string]any{"opening": "ok", "entries": []any{
+		entry(chore.ID, domain.TierCould), entry(report.ID, domain.TierCould)}}}}
+	h.startDay(t)
+	_, mop, _ := strings.Cut(system(h.model.sent[0]), "Kitchen: Mop")
+	mop, rest, _ := strings.Cut(mop, "write report")
+	if strings.Contains(mop, "too big") || !strings.Contains(rest, "too big") {
+		t.Errorf("chore:%s\nordinary task:%s", mop, rest)
+	}
+}

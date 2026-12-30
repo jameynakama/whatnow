@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { api, type ChoreFields, type RoomType } from '#lib/api.ts';
 	import { blankChore, fieldsFrom, type ChoreForm } from '#lib/chores.ts';
 	import { toasts } from '#lib/toasts.svelte.ts';
@@ -12,7 +12,8 @@
 	let name = $state('');
 	/** How clean the room is now, which every chore starts at. */
 	let level = $state(50);
-	let picks = $state<{ on: boolean; form: ChoreForm }[]>([]);
+	let rows = $state<{ preset: boolean; form: ChoreForm }[]>([]);
+	let list = $state<HTMLFieldSetElement>();
 	let problem = $state('');
 	let saving = $state(false);
 
@@ -20,19 +21,26 @@
 		api.chorePresets().then((t) => (types = t), (err) => toasts.error(err));
 	});
 
-	// A name typed by hand stays. One a type filled in follows the type.
+	// A name or chore typed by hand stays. What a type filled in follows the type.
 	function choose() {
 		const chosen = types.find((t) => t.name === type);
 		if (!name.trim() || types.some((t) => t.name === name)) name = type;
-		picks = (chosen?.chores ?? []).map((p) => ({ on: true, form: { ...blankChore(), ...p } }));
+		const presets = (chosen?.chores ?? []).map((p) => ({ preset: true, form: { ...blankChore(), ...p } }));
+		rows = [...presets, ...rows.filter((r) => !r.preset)];
+	}
+
+	async function add() {
+		rows.push({ preset: false, form: blankChore() });
+		await tick();
+		list?.querySelector<HTMLInputElement>(`[aria-label="Chore ${rows.length}"]`)?.focus();
 	}
 
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		problem = name.trim() ? '' : 'A room needs a name.';
 		const fields: ChoreFields[] = [];
-		for (const p of picks.filter((p) => p.on)) {
-			const result = fieldsFrom({ ...p.form, level });
+		for (const r of rows) {
+			const result = fieldsFrom({ ...r.form, level });
 			if ('error' in result) problem ||= result.error;
 			else fields.push(result.fields);
 		}
@@ -59,19 +67,21 @@
 				<input class="field" bind:value={name} />
 			</label>
 		</div>
-		{#if picks.length}
-			<fieldset>
-				<legend class="label">Chores</legend>
-				{#each picks as p, i (i)}
-					<div class="pick">
-						<input type="checkbox" aria-label="Include {p.form.title}" bind:checked={p.on} />
-						<input class="field" aria-label="Chore {i + 1}" bind:value={p.form.title} disabled={!p.on} />
-						<span class="every">every</span>
-						<input class="field days" type="number" min="1" max="3650" aria-label="Days between: {p.form.title}" bind:value={p.form.every_days} disabled={!p.on} />
-						<span>days</span>
-					</div>
-				{/each}
-			</fieldset>
+		<fieldset bind:this={list}>
+			<legend class="label">Chores</legend>
+			{#each rows as r, i (r)}
+				<div class="chore">
+					<input class="field" aria-label="Chore {i + 1}" bind:value={r.form.title} />
+					<span class="every">every</span>
+					<input class="field days" type="number" min="1" max="3650" aria-label="Days between: {r.form.title}" bind:value={r.form.every_days} />
+					<span>days</span>
+					<button type="button" class="remove" aria-label="Remove {r.form.title || 'chore'}" onclick={() => rows.splice(i, 1)}>✕</button>
+				</div>
+			{/each}
+			<div><button type="button" class="btn" onclick={add}>+ Chore</button></div>
+			<p class="muted">You can change these any time, and set effort and mess factor, from the room's page.</p>
+		</fieldset>
+		{#if rows.length}
 			<label>
 				<span class="label">How clean is it now? {level}%</span>
 				<input type="range" min="0" max="100" bind:value={level} />
@@ -114,33 +124,39 @@
 		display: flex;
 		gap: 12px;
 	}
-	.pick {
+	.chore {
 		display: flex;
 		align-items: center;
 		gap: 8px;
 	}
-	.pick .field {
+	.chore .field {
 		flex: 1;
 		min-width: 0;
 	}
-	.pick .days {
+	.chore .days {
 		flex: 0 0 76px;
 	}
 	@media (max-width: 480px) {
 		.every {
 			display: none;
 		}
-		.pick .days {
+		.chore .days {
 			flex-basis: 60px;
 		}
 	}
-	input[type='checkbox'],
 	input[type='range'] {
 		accent-color: var(--primary);
 	}
-	input[type='checkbox'] {
-		width: 20px;
-		height: 20px;
+	.remove {
+		background: none;
+		border: none;
+		padding: 4px 6px;
+		font-weight: var(--heavy);
+		color: var(--ink-soft);
+	}
+	.muted {
+		margin: 0;
+		font-size: 14px;
 	}
 	.problem {
 		margin: 0;

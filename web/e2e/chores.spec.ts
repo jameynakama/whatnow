@@ -54,17 +54,29 @@ test('a chore from a preset goes through the morning and cleans its room', async
 	const form = page.getByRole('dialog', { name: 'New room' });
 	await form.getByLabel('Kind').selectOption('Bathroom');
 	for (const extra of ['Sink and counter', 'Mirror', 'Shower or tub', 'Mop', 'Wash towels']) {
-		await form.getByLabel(`Include ${extra}`).uncheck();
+		await form.getByRole('button', { name: `Remove ${extra}` }).click();
+	}
+	await form.getByRole('button', { name: '+ Chore' }).click();
+	await page.keyboard.type('Empty bin');
+	// Another kind swaps its own chores in, and leaves the one typed by hand.
+	await form.getByLabel('Kind').selectOption('Office');
+	await expect(form.getByRole('button', { name: 'Remove Clear desk' })).toBeVisible();
+	await expect(form.getByRole('button', { name: 'Remove Empty bin' })).toBeVisible();
+	await form.getByLabel('Kind').selectOption('Bathroom');
+	for (const extra of ['Sink and counter', 'Mirror', 'Shower or tub', 'Mop', 'Wash towels']) {
+		await form.getByRole('button', { name: `Remove ${extra}` }).click();
 	}
 	await form.getByLabel(/How clean is it now/).fill('0');
 	await form.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByRole('meter', { name: 'Bathroom cleanliness' })).toHaveAttribute('aria-valuenow', '0');
-	await expect(page.getByText('1 due · worst: Toilet')).toBeVisible();
+	await expect(page.getByText('2 due · worst: Toilet')).toBeVisible();
 
 	await page.goto('/morning');
 	await page.getByRole('region', { name: 'Chores' }).getByLabel('Toilet').check();
 	await page.getByRole('button', { name: 'Add 1' }).click();
 	await expect(said(page, 'In today: 1 chore')).toBeVisible();
+	await page.getByRole('region', { name: 'Chores' }).getByLabel('Empty bin').check();
+	await page.getByRole('button', { name: 'Add 1' }).click();
 	// With nothing left to offer, the morning drops the picker.
 	await expect(page.getByRole('region', { name: 'Chores' })).toHaveCount(0);
 	await page.getByRole('button', { name: 'Skip' }).click();
@@ -74,7 +86,8 @@ test('a chore from a preset goes through the morning and cleans its room', async
 	await page.locator('article', { hasText: 'Bathroom: Toilet' }).getByLabel('Mark done').check();
 	await expect(said(page, 'Done: Bathroom: Toilet')).toBeVisible();
 	await page.goto('/chores');
-	await expect(page.getByRole('meter', { name: 'Bathroom cleanliness' })).toHaveAttribute('aria-valuenow', '100');
+	// The toilet's mess factor is 3 and the bin's is 1.
+	await expect(page.getByRole('meter', { name: 'Bathroom cleanliness' })).toHaveAttribute('aria-valuenow', '75');
 });
 
 test('a day sent from the schedule waits in Unplanned, and can go back', async ({ page, request }) => {

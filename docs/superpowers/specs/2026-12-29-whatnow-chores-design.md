@@ -60,7 +60,8 @@ Chore tasks already in today stay, and completing one still updates its chore.
 
 **Chore:** `room_id`, `title`, `notes`, timestamps, soft delete, and:
 
-- `effort`: S, M, or L, the task sizes. It tells the planner how big the task is, and nothing else.
+- `effort`: S, M, or L, as a task's size. It's how much effort the chore feels like, not hours, so the
+  planner sees it but never calls a chore too big for a gap.
 - `mess_factor`: 1, 2, or 3. How much the chore counts toward its room's score, and nothing else.
 - One of `every_days` (repeating, 1 or more) or `due_on` (a one-off).
 - For a repeating chore, `level` (0 to 100, fractional) and `level_on` (a date): how clean it was,
@@ -175,8 +176,8 @@ morning leaves it out, and Today's says so and links to the chores app.
 
 ## Presets
 
-Adding a room offers a type, or blank. A type fills in a name and a checklist of chores, all
-checked and editable before saving. Adding a chore to a room offers the same presets. They live in
+Adding a room offers a type, or blank. A type fills in a name and a list of chores, which can
+be edited, removed, and added to before saving. Adding a chore to a room offers the same presets. They live in
 code, not the database; saved chores are ordinary chores.
 
 Each is every N days, effort, mess factor:

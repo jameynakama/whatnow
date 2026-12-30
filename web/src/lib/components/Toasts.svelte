@@ -10,11 +10,7 @@
 <div class="stack" aria-live="polite">
 	{#each toasts.items as toast (toast.id)}
 		<div
-			class="sticker toast"
-			class:error={toast.error}
-			class:success={toast.success}
-			class:nudge={toast.nudge}
-			class:paused={toast.paused}
+			class={['sticker toast', { error: toast.error, success: toast.success, nudge: toast.nudge, paused: toast.paused }]}
 			style:--lifetime="{toast.life}ms"
 			role="status"
 			onpointerenter={() => toasts.pause(toast.id)}

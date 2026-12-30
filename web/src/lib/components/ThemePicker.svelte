@@ -29,7 +29,7 @@
 	<h2 class="label">Look</h2>
 	<div class="options">
 		{#each themes as t (t.id)}
-			<label class="option" class:on={theme === t.id}>
+			<label class={['option', { on: theme === t.id }]}>
 				<input
 					type="radio"
 					name="theme"

@@ -33,7 +33,7 @@
 	{:else if chores.board}
 		<nav aria-label="Chores sections">
 			{#each tabs as t (t.href)}
-				<a class="chip" class:on={on(t.href)} href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}</a>
+				<a class={['chip', { on: on(t.href) }]} href={t.href} aria-current={on(t.href) ? 'page' : undefined}>{t.label}</a>
 			{/each}
 		</nav>
 		{@render children()}

@@ -16,7 +16,7 @@
 	<div class="split">
 		<nav aria-label="Settings sections">
 			{#each sections as s (s.href)}
-				<a href={s.href} class:on={page.url.pathname === s.href} aria-current={page.url.pathname === s.href ? 'page' : undefined}>
+				<a href={s.href} class={{ on: page.url.pathname === s.href }} aria-current={page.url.pathname === s.href ? 'page' : undefined}>
 					{s.label}
 				</a>
 			{/each}

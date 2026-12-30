@@ -28,7 +28,7 @@
 		toasts.track(`${chore.title}: ${level}% clean`, () => api.setChoreLevel(chore.id, level));
 </script>
 
-<article class="sticker" data-chore={chore.id} class:due={chore.due}>
+<article data-chore={chore.id} class={['sticker', { due: chore.due }]}>
 	{#if chore.finished}
 		<span class="mark" aria-label="done">✓</span>
 	{:else}
@@ -39,7 +39,7 @@
 		<span class="badges">
 			<span class="badge">{chore.effort}</span>
 			<span class="badge">{chore.every_days ? everyLabel(chore.every_days) : 'one-off'}</span>
-			{#if !chore.finished}<span class="badge" class:late={chore.overdue > 0}>{dueLabel(chore, today)}</span>{/if}
+			{#if !chore.finished}<span class={['badge', { late: chore.overdue > 0 }]}>{dueLabel(chore, today)}</span>{/if}
 		</span>
 		{#if chore.notes}<span class="notes">{chore.notes}</span>{/if}
 		{#if slider && chore.cleanliness !== null}

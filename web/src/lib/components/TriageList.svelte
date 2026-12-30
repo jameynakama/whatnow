@@ -29,8 +29,7 @@
 			<div class="pick" role="radiogroup" aria-label="What to do with {task.title}">
 				{#each actions as a (a.id)}
 					<button
-						class="chip"
-						class:on={choices[task.id].action === a.id}
+						class={['chip', { on: choices[task.id].action === a.id }]}
 						role="radio"
 						aria-checked={choices[task.id].action === a.id}
 						onclick={() => (choices[task.id].action = a.id)}

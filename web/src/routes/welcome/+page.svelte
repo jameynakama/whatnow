@@ -123,16 +123,14 @@
 				<p>I turn the pile in your head into one next thing to do. First, which model should I use?</p>
 				<div class="choices">
 					<button
-						class="sticker choice"
-						class:on={provider === 'anthropic'}
+						class={['sticker choice', { on: provider === 'anthropic' }]}
 						onclick={() => view && (view.settings.provider = 'anthropic')}
 					>
 						<strong>Anthropic</strong>
 						<span class="muted">Claude</span>
 					</button>
 					<button
-						class="sticker choice"
-						class:on={provider === 'openai'}
+						class={['sticker choice', { on: provider === 'openai' }]}
 						onclick={() => view && (view.settings.provider = 'openai')}
 					>
 						<strong>OpenAI-compatible</strong>

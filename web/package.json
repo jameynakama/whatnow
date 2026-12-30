@@ -15,23 +15,23 @@
 		"test": "npm run test:unit -- --run"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.63.0",
-		"@sveltejs/adapter-static": "^4.0.0",
-		"@sveltejs/kit": "^3.0.0",
-		"@sveltejs/vite-plugin-svelte": "^7.2.0",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.7.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@types/canvas-confetti": "^1.9.0",
-		"@types/node": "^24.19.2",
-		"svelte": "^5.57.1",
-		"svelte-check": "^4.6.0",
+		"@types/node": "^26.6.12",
+		"svelte": "^5.63.1",
+		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.3.0",
-		"vitest": "^4.1.8"
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@fontsource/comic-neue": "^5.3.0",
+		"@fontsource/comic-neue": "^6.0.0",
 		"canvas-confetti": "^1.9.4"
 	}
 }

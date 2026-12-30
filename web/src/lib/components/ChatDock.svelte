@@ -72,9 +72,9 @@
 				<p class="bubble assistant">{opening}</p>
 			{/if}
 			{#each chat.messages as m (m.id)}
-				<div class="bubble {m.role}" class:failed={m.error}>
+				<div class={[`bubble ${m.role}`, { failed: m.error }]}>
 					{#each m.tools ?? [] as t, i (i)}
-						<span class="toolchip" class:bad={t.error} title={t.error}>{chipText(t)}</span>
+						<span class={['toolchip', { bad: t.error }]} title={t.error}>{chipText(t)}</span>
 					{/each}
 					<p>{m.text}</p>
 					{#if m.error}
@@ -96,7 +96,7 @@
 			{#if chat.draft}
 				<div class="bubble assistant">
 					{#each chat.draft.tools as t, i (i)}
-						<span class="toolchip" class:bad={t.error}>{chipText(t)}</span>
+						<span class={['toolchip', { bad: t.error }]}>{chipText(t)}</span>
 					{/each}
 					<p>{chat.draft.text || '…'}</p>
 				</div>

@@ -113,7 +113,7 @@
 	{#if notice && !reconciling}<p class="chip notice">{notice}</p>{/if}
 	<div class="paces">
 		{#each paceLabels as label, i (label)}
-			<button class="chip" class:on={pace === i + 1} onclick={() => (pace = i + 1)}>{label}</button>
+			<button class={['chip', { on: pace === i + 1 }]} onclick={() => (pace = i + 1)}>{label}</button>
 		{/each}
 	</div>
 	<textarea class="field" rows="3" bind:value={mood} placeholder="How are you feeling? (optional)"></textarea>

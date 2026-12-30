@@ -9,7 +9,7 @@
 </script>
 
 <div class="meter" role="meter" aria-label={label} aria-valuenow={shown} aria-valuemin="0" aria-valuemax="100">
-	<div class="fill" class:low={shown < 34} class:mid={shown >= 34 && shown < 67} style:width="{shown}%"></div>
+	<div class={['fill', { low: shown < 34, mid: shown >= 34 && shown < 67 }]} style:width="{shown}%"></div>
 </div>
 
 <style>

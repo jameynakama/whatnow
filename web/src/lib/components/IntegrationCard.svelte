@@ -207,10 +207,9 @@
 						{#each form.lists[f.key] as row, r (r)}
 							<div class="row">
 								{#each f.fields ?? [] as c (c.key)}
-									{@const saved = c.kind === 'secret' && savedSecret(f.key, row.id, c.key)}
+									{const saved = $derived(c.kind === 'secret' && savedSecret(f.key, row.id, c.key))}
 									<input
-										class="field"
-										class:secret={c.kind === 'secret'}
+										class={['field', { secret: c.kind === 'secret' }]}
 										type={c.kind === 'secret' ? 'password' : 'text'}
 										autocomplete="off"
 										aria-label={c.label}

@@ -13,8 +13,8 @@
 
 <p class="muted">The next two weeks. Sending a later day brings its chores into today, to get ahead.</p>
 {#each schedule(board) as day (day.date)}
-	{@const ids = sendable(day.chores)}
-	{@const label = day.date === board.date ? 'Today' : dayLabel(day.date)}
+	{const ids = $derived(sendable(day.chores))}
+	{const label = $derived(day.date === board.date ? 'Today' : dayLabel(day.date))}
 	<section aria-label={label}>
 		<div class="head">
 			<h2 class="label">{label}</h2>

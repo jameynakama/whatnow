@@ -53,7 +53,7 @@
 				<summary class="chip">pace: {paceLabels[today.day.pace - 1]}</summary>
 				<div class="sticker menu">
 					{#each paceLabels as label, i (label)}
-						<button class="item" class:current={i + 1 === today.day.pace} onclick={() => setPace(i + 1)}>
+						<button class={['item', { current: i + 1 === today.day.pace }]} onclick={() => setPace(i + 1)}>
 							{label}
 						</button>
 					{/each}

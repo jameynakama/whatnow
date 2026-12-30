@@ -71,9 +71,7 @@
 
 <article
 	data-task={task.id}
-	class="sticker card {tier ?? (listed ? 'listed' : 'unplanned')}"
-	class:closed={task.status !== 'open'}
-	class:linked={linked.ids.includes(task.id)}
+	class={[`sticker card ${tier ?? (listed ? 'listed' : 'unplanned')}`, { closed: task.status !== 'open', linked: linked.ids.includes(task.id) }]}
 >
 	{#if task.status === 'open'}
 		<input type="checkbox" aria-label="Mark done" onchange={complete} />
@@ -96,7 +94,7 @@
 			</span>
 			{#if task.feeling}<span class="feeling">"{task.feeling}"</span>{/if}
 			{#if task.notes && !expanded}<span class="notes">{task.notes}</span>{/if}
-			{#if card.rationale}<span class="why" class:shown={expanded}>{card.rationale}</span>{/if}
+			{#if card.rationale}<span class={['why', { shown: expanded }]}>{card.rationale}</span>{/if}
 		</button>
 		<!-- Expanded notes sit outside the button, so their links work and their text can be copied. -->
 		{#if task.notes && expanded}
@@ -139,7 +137,7 @@
 			<div class="sticker menu">
 				<button onclick={edit}>Edit</button>
 				{#if task.chore_id}
-					{@const chore = task.chore_id}
+					{const chore = $derived(task.chore_id)}
 					<button onclick={() => backToChores(chore)}>Back to chores</button>
 				{:else}
 					<button onclick={push}>Push to tomorrow</button>

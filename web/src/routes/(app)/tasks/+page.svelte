@@ -16,8 +16,7 @@
 	<div class="chips" role="tablist" aria-label="Filter tasks">
 		{#each filters as f (f.id)}
 			<button
-				class="chip"
-				class:on={filter === f.id}
+				class={['chip', { on: filter === f.id }]}
 				role="tab"
 				aria-selected={filter === f.id}
 				onclick={() => (filter = f.id)}

@@ -9,7 +9,7 @@
 
 <div class="dots" aria-label="Step {at + 1} of {count}">
 	{#each { length: count }, i (i)}
-		<span class:on={i <= at}></span>
+		<span class={{ on: i <= at }}></span>
 	{/each}
 </div>
 

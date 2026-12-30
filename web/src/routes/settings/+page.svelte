@@ -115,7 +115,7 @@
 					{testing ? 'Testing…' : 'Test connection'}
 				</button>
 				{#if result}
-					<span class:ok={result.ok} class:bad={!result.ok}>
+					<span class={{ ok: result.ok, bad: !result.ok }}>
 						{result.ok ? 'Connected' : result.error}
 					</span>
 				{/if}

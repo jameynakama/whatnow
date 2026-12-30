@@ -122,20 +122,19 @@ test('wrap-up leaves an unfinished chore out of triage and returns it', async ({
 	await expect(page.getByRole('button', { name: 'Send Mop to today' })).toBeVisible();
 });
 
-test('the room slider goes down and not up, and Undo puts it back', async ({ page, request }) => {
+test("a chore's slider moves its room's score, which can't be set by hand", async ({ page, request }) => {
 	await setUp(request);
 	await turnOn(request);
 	await kitchen(request);
 	await page.goto('/chores');
 	await page.getByRole('link', { name: /Kitchen/ }).click();
-	const room = page.getByLabel('How clean: Kitchen');
-	await expect(room).toHaveValue('50');
-	await room.fill('80');
-	await expect(room).toHaveValue('50');
-	await room.fill('10');
-	await expect(page.getByLabel('How clean: Dust')).toHaveValue('20');
+	const room = page.getByRole('meter', { name: 'Kitchen cleanliness' });
+	await expect(room).toHaveAttribute('aria-valuenow', '50');
+	await expect(page.getByRole('slider')).toHaveCount(2);
+	await page.getByLabel('How clean: Dust').fill('20');
+	await expect(room).toHaveAttribute('aria-valuenow', '10');
 	await page.getByRole('button', { name: 'Undo' }).click();
-	await expect(page.getByLabel('How clean: Dust')).toHaveValue('100');
+	await expect(room).toHaveAttribute('aria-valuenow', '50');
 
 	await page.getByRole('button', { name: 'Edit Dust' }).click();
 	const form = page.getByRole('dialog', { name: 'Edit chore' });
@@ -145,4 +144,29 @@ test('the room slider goes down and not up, and Undo puts it back', async ({ pag
 	await form.getByLabel('Days between').fill('30');
 	await form.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('every 30 days')).toBeVisible();
+});
+
+test('deleting a chore or a room asks first', async ({ page, request }) => {
+	await setUp(request);
+	await turnOn(request);
+	await kitchen(request);
+	await page.goto('/chores');
+	await page.getByRole('link', { name: /Kitchen/ }).click();
+
+	await page.getByRole('button', { name: 'Edit Dust' }).click();
+	const form = page.getByRole('dialog', { name: 'Edit chore' });
+	await form.getByRole('button', { name: 'Delete' }).click();
+	const askChore = form.getByRole('group', { name: 'Delete Dust?' });
+	await askChore.getByRole('button', { name: 'Keep it' }).click();
+	await expect(askChore).toHaveCount(0);
+	await form.getByRole('button', { name: 'Delete' }).click();
+	await askChore.getByRole('button', { name: 'Delete' }).click();
+	await expect(form).toHaveCount(0);
+	await expect(page.getByText('Dust', { exact: true })).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Delete room' }).click();
+	const askRoom = page.getByRole('group', { name: 'Delete Kitchen and its 1 chore?' });
+	await expect(page.getByRole('heading', { name: 'Kitchen' })).toBeVisible();
+	await askRoom.getByRole('button', { name: 'Delete' }).click();
+	await expect(page.getByText('No rooms yet')).toBeVisible();
 });

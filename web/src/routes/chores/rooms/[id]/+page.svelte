@@ -6,21 +6,19 @@
 	import { chores } from '#lib/chores.svelte.ts';
 	import ChoreForm from '#lib/components/ChoreForm.svelte';
 	import ChoreRow from '#lib/components/ChoreRow.svelte';
-	import LevelSlider from '#lib/components/LevelSlider.svelte';
+	import ConfirmDelete from '#lib/components/ConfirmDelete.svelte';
+	import Meter from '#lib/components/Meter.svelte';
 	import { toasts } from '#lib/toasts.svelte.ts';
 
 	const id = $derived(Number(page.params.id));
 	const room = $derived(chores.board?.rooms.find((r) => r.id === id));
 	const mine = $derived(chores.board?.chores.filter((c) => c.room_id === id) ?? []);
 
+	const question = $derived(`Delete ${room?.name}${mine.length ? ` and its ${choreCount(mine.length)}` : ''}?`);
+
 	/** The chore open in the form. Null is a new one. */
 	let editing = $state<ChoreView | null | undefined>(undefined);
 	let name = $state<string | null>(null);
-
-	async function lower(level: number): Promise<boolean> {
-		if (!room || level >= (room.score ?? 0)) return false;
-		return toasts.track(`${room.name}: down to ${level}%`, () => api.lowerRoom(id, level));
-	}
 
 	async function rename(e: SubmitEvent) {
 		e.preventDefault();
@@ -41,7 +39,7 @@
 			<div class="row">
 				<h2>{room.name}</h2>
 				<button class="btn" onclick={() => (name = room.name)}>Rename</button>
-				<button class="btn delete" onclick={remove}>Delete room</button>
+				<ConfirmDelete label="Delete room" {question} ondelete={remove} />
 			</div>
 		{:else}
 			<form class="row" onsubmit={rename}>
@@ -51,8 +49,10 @@
 			</form>
 		{/if}
 		{#if room.score !== null}
-			<LevelSlider level={room.score} label="How clean: {room.name}" onset={lower} />
-			<p class="muted">Drag it down when the whole room gets messy. Doing its chores brings it back up.</p>
+			<div class="score">
+				<Meter level={room.score} label="{room.name} cleanliness" />
+				<span>{Math.round(room.score)}%</span>
+			</div>
 		{/if}
 	</section>
 	<div>
@@ -94,9 +94,12 @@
 	}
 	p {
 		margin: 0;
-		font-size: 14px;
 	}
-	.delete {
-		color: var(--danger);
+	.score {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: center;
+		gap: 10px;
+		font-weight: var(--heavy);
 	}
 </style>

@@ -3,6 +3,7 @@
 	import { api, type ChorePreset, type ChoreView, type RoomType } from '#lib/api.ts';
 	import { blankChore, choreForm, fieldsFrom } from '#lib/chores.ts';
 	import { toasts } from '#lib/toasts.svelte.ts';
+	import ConfirmDelete from './ConfirmDelete.svelte';
 	import Sheet from './Sheet.svelte';
 
 	interface Props {
@@ -126,7 +127,7 @@
 		<div class="actions">
 			<button class="btn primary" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
 			<button type="button" class="btn" onclick={onclose}>Cancel</button>
-			{#if chore}<button type="button" class="btn delete" onclick={remove}>Delete</button>{/if}
+			{#if chore}<ConfirmDelete label="Delete" question="Delete {chore.title}?" ondelete={remove} />{/if}
 		</div>
 	</form>
 </Sheet>
@@ -158,10 +159,7 @@
 	}
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 10px;
-	}
-	.delete {
-		margin-left: auto;
-		color: var(--danger);
 	}
 </style>

@@ -87,10 +87,11 @@ A new repeating chore asks how clean it is now, starting at 50%.
 room without any has no score. The card also names its **worst** due chore: lowest cleanliness, then
 highest mess factor, then longest overdue.
 
-**The room slider** shows the score and only goes down. Setting it to `X` multiplies every
-repeating chore's current level by `X / score`, so the score lands on `X`, chores that were
-dirtier stay dirtier, and the schedule moves up with them. A room at 0 has nothing to lower. A room gets
-cleaner by doing its chores.
+**A room's score can't be set by hand**, since it's worked out from its chores. Only the agent can
+lower one ("the bird destroyed the living room"). Lowering it to `X` multiplies every repeating
+chore's current level by `X / score`, so the score lands on `X`, chores that were dirtier stay
+dirtier, and the schedule moves up with them. A room at 0 has nothing to lower. A room gets cleaner
+by doing its chores.
 
 These rules are pure functions with no I/O, like `facts`.
 
@@ -156,8 +157,9 @@ It uses the same theme tokens, toasts with undo, and live updates, and doesn't s
 ```
 
 - **Rooms** (the landing tab): a card per room, dirtiest first, rooms without a score last. Each
-  shows its score, how many are due, and the worst. Opening one shows the room slider and its chores,
+  shows its score, how many are due, and the worst. Opening one shows its score and its chores,
   each with its slider, done checkbox, Send, and edit. Rooms are added, renamed, and deleted here.
+  Deleting a room or a chore asks first.
 - **Today**: what's due, grouped by room, most overdue first. Each can be checked off or sent, with
   **Send all**. A chore already in today says so and offers to take it out. What was done today is
   listed below.
@@ -218,7 +220,7 @@ it brings in should fit the pace and the free time. To place what it added, it r
 ## Testing
 
 - The cleanliness rules, table-driven: decay, floor, due date from a level, the interval change, the
-  room score's weighting, the worst chore, and the room slider landing on its target.
+  room score's weighting, the worst chore, and a lowered room landing on its target.
 - Time zone: a chore done late in the evening counts for the local date.
 - Every row of the chore and task table, each with its undo.
 - Sending twice makes one task; push and restore are refused.

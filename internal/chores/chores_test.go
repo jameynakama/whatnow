@@ -52,7 +52,7 @@ func TestNextDue(t *testing.T) {
 		{"dirty is due at once", every(7, 0, "2026-10-01"), "2026-10-01"},
 		{"daily is due tomorrow", every(1, 100, "2026-10-01"), "2026-10-02"},
 		{"across a month", every(30, 100, "2026-10-15"), "2026-11-14"},
-		// 14 days' worth, a hair over from being scaled by a room slider.
+		// 14 days' worth, a hair over from being scaled by lowering its room.
 		{"a rounding error adds no day", every(20, 70.0000000000001, "2026-10-01"), "2026-10-15"},
 		{"one-off", oneOff("2026-10-09"), "2026-10-09"},
 	}

@@ -192,7 +192,7 @@ func (s *Service) LowerRoom(ctx context.Context, batch, id int64, score float64)
 		today := s.today()
 		current, ok := chores.Score(cs, today)
 		if !ok || score >= current {
-			return fmt.Errorf("%w: a room's slider only goes down, and doing its chores brings it up", ErrInvalid)
+			return fmt.Errorf("%w: a room's cleanliness only goes down this way, and doing its chores brings it up", ErrInvalid)
 		}
 		for _, c := range cs {
 			if c.EveryDays == nil {

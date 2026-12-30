@@ -466,8 +466,6 @@ export const api = {
 	createRoom: (name: string, chores: ChoreFields[]) => request<Mutation>('POST', '/rooms', { name, chores }),
 	renameRoom: (id: number, name: string) => request<Mutation>('PUT', `/rooms/${id}`, { name }),
 	deleteRoom: (id: number) => request<Mutation>('DELETE', `/rooms/${id}`),
-	/** Makes a whole room dirtier. The server refuses to raise one. */
-	lowerRoom: (id: number, level: number) => request<Mutation>('POST', `/rooms/${id}/level`, { level }),
 	createChore: (room: number, fields: ChoreFields) => request<Mutation>('POST', `/rooms/${room}/chores`, fields),
 	clock: () => request<{ now: string }>('GET', '/clock')
 };

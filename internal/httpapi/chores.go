@@ -50,11 +50,10 @@ func (s *Server) completeChore(w http.ResponseWriter, r *http.Request) {
 	s.writeID(w, r, func(batch, id int64) (any, error) { return s.Service.CompleteChore(r.Context(), batch, id) })
 }
 
-type level struct {
-	Level float64 `json:"level"`
-}
-
 func (s *Server) setChoreLevel(w http.ResponseWriter, r *http.Request) {
+	type level struct {
+		Level float64 `json:"level"`
+	}
 	writeIDBody(s, w, r, http.StatusOK, func(batch, id int64, body level) (any, error) {
 		return s.Service.SetChoreLevel(r.Context(), batch, id, body.Level)
 	})
@@ -81,12 +80,6 @@ func (s *Server) renameRoom(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) deleteRoom(w http.ResponseWriter, r *http.Request) {
 	s.writeID(w, r, func(batch, id int64) (any, error) { return nil, s.Service.DeleteRoom(r.Context(), batch, id) })
-}
-
-func (s *Server) lowerRoom(w http.ResponseWriter, r *http.Request) {
-	writeIDBody(s, w, r, http.StatusOK, func(batch, id int64, body level) (any, error) {
-		return nil, s.Service.LowerRoom(r.Context(), batch, id, body.Level)
-	})
 }
 
 func (s *Server) createChore(w http.ResponseWriter, r *http.Request) {

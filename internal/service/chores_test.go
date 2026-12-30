@@ -203,7 +203,7 @@ func TestMakingAnOverdueChoreDirtierKeepsItOverdue(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := choreView(t, svc, made[0].ID).Overdue; got != 4 {
-		t.Errorf("after the room slider, overdue = %d, want 4", got)
+		t.Errorf("after lowering the room, overdue = %d, want 4", got)
 	}
 	if _, err := svc.SetChoreLevel(ctx, newBatch(t, svc, domain.ActorUser), made[0].ID, 0); err != nil {
 		t.Fatal(err)

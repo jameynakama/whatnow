@@ -116,7 +116,6 @@ func New(d Deps) http.Handler {
 	mux.HandleFunc("POST /api/v1/rooms", s.createRoom)
 	mux.HandleFunc("PUT /api/v1/rooms/{id}", s.renameRoom)
 	mux.HandleFunc("DELETE /api/v1/rooms/{id}", s.deleteRoom)
-	mux.HandleFunc("POST /api/v1/rooms/{id}/level", s.lowerRoom)
 	mux.HandleFunc("POST /api/v1/rooms/{id}/chores", s.createChore)
 	mux.HandleFunc("DELETE /api/v1/data", s.deleteData)
 	mux.HandleFunc("GET /api/v1/clock", s.clock)

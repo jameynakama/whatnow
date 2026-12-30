@@ -66,8 +66,6 @@ func TestChoreRoutes(t *testing.T) {
 		check              func() bool
 	}{
 		{"set a level", "POST", chore + "/level", map[string]any{"level": 80}, 200, func() bool { return *only().Cleanliness == 80 }},
-		{"lower the room", "POST", room + "/level", map[string]any{"level": 20}, 200, func() bool { return *only().Cleanliness == 20 }},
-		{"raise the room", "POST", room + "/level", map[string]any{"level": 90}, 400, nil},
 		{"edit", "PUT", chore, map[string]any{"title": "Scrub", "effort": "L", "mess_factor": 1, "every_days": 7}, 200,
 			func() bool { return only().Title == "Scrub" }},
 		{"a bad interval", "PUT", chore, map[string]any{"title": "Scrub", "effort": "L", "mess_factor": 1, "every_days": 0}, 400, nil},

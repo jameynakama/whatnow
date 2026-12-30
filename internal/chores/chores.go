@@ -29,7 +29,7 @@ func NextDue(c domain.Chore) domain.Date {
 	if c.EveryDays == nil {
 		return *c.DueOn
 	}
-	// A level scaled by the room slider can sit a rounding error over a whole day.
+	// A level scaled by lowering its room can sit a rounding error over a whole day.
 	days := math.Ceil(c.Level*float64(*c.EveryDays)/100 - 1e-9)
 	return addDays(*c.LevelOn, int(days))
 }
